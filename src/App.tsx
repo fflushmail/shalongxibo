@@ -14,6 +14,8 @@ import MorePage from './pages/MorePage'
 import GamesPage from './pages/GamesPage'
 import DialoguesPage from './pages/DialoguesPage'
 import SupportPage from './pages/SupportPage'
+import Login from './pages/Login'
+import CursiveTracingPage from './pages/CursiveTracingPage'
 import { initDailyNotifications } from './services/notificationService'
 import { stopAllAudio } from './utils/audioManager'
 
@@ -71,6 +73,8 @@ export default function App() {
           <Route path="/support"      element={<SupportPage />} />
           <Route path="/topics"       element={<Topics />} />
           <Route path="/alphabet"     element={<AlphabetPage />} />
+          <Route path="/tracing"      element={<CursiveTracingPage />} />
+          <Route path="/login"        element={<Login />} />
           <Route path="/community"    element={<CommunityPage />} />
           <Route path="/suggest"      element={<SuggestWord />} />
           <Route path="/more"         element={<MorePage />} />

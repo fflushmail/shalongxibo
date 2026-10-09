@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AudioPlayer from '../components/AudioPlayer'
 import { stopAllAudio } from '../utils/audioManager'
 
@@ -232,6 +233,7 @@ const FINAL_LETTERS_DATA = [
 ]
 
 export default function AlphabetPage() {
+  const navigate = useNavigate()
   const [selected, setSelected] = useState<Letter | null>(null)
   const [showVowels, setShowVowels] = useState(false)
   const detailRef = useRef<HTMLDivElement>(null)
@@ -268,6 +270,23 @@ export default function AlphabetPage() {
       <div className="flex-1 overflow-y-auto">
         {/* Intro */}
         <div className="px-5 pt-4 pb-2">
+          {/* Hand Tracing Game Launch Banner */}
+          <button
+            onClick={() => navigate('/tracing')}
+            className="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white rounded-2xl p-4 shadow-lg mb-3 flex items-center justify-between active:scale-[0.98] transition-all"
+          >
+            <div className="flex items-center gap-3 text-left">
+              <span className="text-3xl">✍️</span>
+              <div>
+                <p className="chinese font-black text-base leading-tight">手写体临摹与书写练习</p>
+                <p className="chinese text-white/80 text-xs mt-0.5">Duolingo 风格笔画描红 · 盲写挑战模式</p>
+              </div>
+            </div>
+            <span className="bg-white/20 px-3 py-1.5 rounded-xl text-xs font-bold chinese backdrop-blur-sm whitespace-nowrap">
+              开始练习 →
+            </span>
+          </button>
+
           <div className="glass-card p-4 mb-3">
             <p className="chinese text-gray-700 text-sm leading-relaxed">
               💡 <strong>希伯来语从右往左阅读与书写！</strong>共 <strong>22 个辅音字母</strong>。

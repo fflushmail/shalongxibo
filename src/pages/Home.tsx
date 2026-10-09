@@ -5,6 +5,7 @@ import { getDailyDialogue } from '../data/dialogues'
 import { useProgress } from '../contexts/ProgressContext'
 import { useAuth } from '../contexts/AuthContext'
 import AudioPlayer from '../components/AudioPlayer'
+import PromoBanner from '../components/PromoBanner'
 
 // ─── Daily notification logic ────────────────────────────────────────────────
 const DAILY_NOTIF_KEY = 'shalong_last_notif_day'
@@ -29,8 +30,8 @@ async function requestAndShowDailyNotification(dialogue: ReturnType<typeof getDa
 
 export default function Home() {
   const navigate = useNavigate()
-  const { totalLearned } = useProgress()
-  const { user } = useAuth()
+  const { totalLearned, streak } = useProgress()
+  const { user, isGuest } = useAuth()
   const total = VOCABULARY.length
   const pct = Math.round((totalLearned / total) * 100)
   const featuredTopics = ['greetings', 'slang', 'work', 'food']
@@ -42,7 +43,6 @@ export default function Home() {
   }, [])
 
   return (
-    // Light seamless background — same as all other pages
     <div className="min-h-full bg-[#F8FAFC] overflow-y-auto">
 
       {/* ── Top bar ── */}
@@ -51,32 +51,102 @@ export default function Home() {
           <img src="/logo.png" alt="沙龙希伯" className="w-11 h-11 rounded-2xl shadow-md" />
           <div>
             <h1 className="font-bold text-[#0F172A] text-lg leading-none chinese">沙龙希伯</h1>
-            <p className="text-[#64748B] text-xs mt-0.5">Shalom Xibo</p>
+            <p className="text-[#64748B] text-xs mt-0.5 font-mono">Shalom Xibo</p>
           </div>
         </div>
 
-        {/* Profile link in header */}
-        <button
-          onClick={() => navigate('/profile')}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0]
-                     text-[#0F172A] text-sm chinese font-medium shadow-sm
-                     hover:bg-[#EFF6FF] hover:border-[#2563EB]/30 active:scale-95 transition-all"
-        >
-          <span>👤</span>
-          <span>{user?.displayName || '我的学习'}</span>
-        </button>
+        {/* Hybrid Auth Header Action */}
+        {isGuest ? (
+          <button
+            onClick={() => navigate('/login')}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-deep-blue text-white
+                       text-xs chinese font-bold shadow-sm hover:bg-sky-blue active:scale-95 transition-all"
+          >
+            <span>🔑</span>
+            <span>登录 / 注册</span>
+          </button>
+        ) : (
+          <button
+            onClick={() => navigate('/profile')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0]
+                       text-[#0F172A] text-xs chinese font-bold shadow-sm
+                       hover:bg-[#EFF6FF] hover:border-[#2563EB]/30 active:scale-95 transition-all"
+          >
+            <span>👤</span>
+            <span className="truncate max-w-[80px]">{user?.displayName}</span>
+          </button>
+        )}
       </div>
 
-      {/* ── Hero tagline ── */}
+      {/* ── Hero tagline & Streak ── */}
+      <div className="px-5 pb-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[#0F172A] text-2xl font-black leading-tight chinese">
+            学希伯来语，<br />
+            <span className="text-[#D97706]">从第一步开始 🇮🇱</span>
+          </h2>
+          <div className="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl text-center shadow-xs">
+            <span className="text-xs text-amber-700 font-bold chinese block">连续学习</span>
+            <span className="text-base font-black text-amber-800">🔥 {streak} 天</span>
+          </div>
+        </div>
+        <p className="text-[#64748B] text-xs chinese mt-1.5">专为在以色列的中国朋友打造 🇮🇱🇨🇳</p>
+      </div>
+
+      {/* ── Dynamic Promo Banner (Firestore + Offline Fallback) ── */}
       <div className="px-5 pb-5">
-        <h2 className="text-[#0F172A] text-3xl font-black leading-tight chinese">
-          学希伯来语，<br />
-          <span className="text-[#D97706]">从今天开始</span>
-        </h2>
-        <p className="text-[#64748B] text-sm chinese mt-2">专为在以色列的中国朋友设计 🇮🇱🇨🇳</p>
+        <PromoBanner />
       </div>
 
-      {/* ── Progress Card ── */}
+      {/* ── Step 1: Foundational Alphabet & Cursive Tracing Module ── */}
+      <div className="px-5 pb-5">
+        <div className="bg-gradient-to-br from-deep-blue to-sky-blue text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+          <div className="absolute right-0 top-0 text-9xl opacity-10 font-serif leading-none pointer-events-none">
+            א
+          </div>
+          
+          <div className="flex items-center gap-2 mb-2">
+            <span className="bg-gold text-deep-blue text-xs font-black px-2.5 py-0.5 rounded-full chinese shadow-xs">
+              ⭐ 推荐第一步 · Step 1
+            </span>
+            {totalLearned === 0 && (
+              <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full chinese animate-pulse">
+                新手首选
+              </span>
+            )}
+          </div>
+
+          <h3 className="chinese font-black text-xl text-white mb-1">
+            希伯来语 22 个字母与手写体
+          </h3>
+          <p className="chinese text-white/80 text-xs leading-relaxed mb-4">
+            零基础入门先掌握字母发音与 Duolingo 式手写体（Ktav Yad）临摹笔画！
+          </p>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => navigate('/alphabet')}
+              id="step1-alphabet-btn"
+              className="py-2.5 px-3 rounded-2xl bg-white text-deep-blue font-bold chinese text-xs
+                         shadow-md hover:bg-amber-50 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+            >
+              <span>📖</span>
+              <span>22字母发音表</span>
+            </button>
+            <button
+              onClick={() => navigate('/tracing')}
+              id="step1-tracing-btn"
+              className="py-2.5 px-3 rounded-2xl bg-gold text-deep-blue font-black chinese text-xs
+                         shadow-md hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5"
+            >
+              <span>✍️</span>
+              <span>手写体临摹</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Learning Progress Card ── */}
       <div className="px-5 pb-5">
         <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-4 flex items-center gap-4">
           <div className="relative w-16 h-16 flex-shrink-0">
@@ -96,17 +166,19 @@ export default function Home() {
           </div>
           <div className="flex-1">
             <p className="text-[#0F172A] font-bold text-base chinese">{totalLearned} / {total} 词</p>
-            <p className="text-[#64748B] text-sm chinese">已学习单词</p>
-            {!user && (
-              <button onClick={() => navigate('/login')}
-                className="mt-1 text-[#2563EB] text-xs chinese underline">
-                登录以同步进度 →
+            <p className="text-[#64748B] text-xs chinese">已掌握词汇进度</p>
+            {isGuest && (
+              <button
+                onClick={() => navigate('/login')}
+                className="mt-1 text-[#2563EB] text-xs chinese underline block"
+              >
+                登录以同步数据到云端 →
               </button>
             )}
           </div>
           <button
             onClick={() => navigate('/cards')}
-            className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] text-[#2563EB] text-xs chinese font-semibold
+            className="px-3.5 py-2 rounded-xl bg-[#EFF6FF] text-[#2563EB] text-xs chinese font-bold
                        hover:bg-[#DBEAFE] active:scale-95 transition-all flex-shrink-0"
           >
             继续学习 →
@@ -114,46 +186,58 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ── Quick Action Cards ── */}
+      {/* ── Step 2 & 3: Quick Learning Modules ── */}
       <div className="px-5 pb-5">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="chinese font-bold text-[#0F172A] text-sm">🧩 进阶练习与测验</h3>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {/* Alphabet Tracing */}
+          <button
+            onClick={() => navigate('/tracing')}
+            id="start-tracing-btn"
+            className="bg-[#FEF3C7] border border-[#FDE68A] rounded-2xl p-3 flex flex-col items-center gap-1.5
+                       hover:bg-[#FDE68A] active:scale-95 transition-all group text-center"
+          >
+            <span className="text-2xl group-hover:scale-110 transition-transform">✍️</span>
+            <span className="chinese text-[11px] font-bold text-[#92400E] leading-tight">手写体</span>
+            <span className="text-[#92400E]/70 text-[9px]">Tracing</span>
+          </button>
+
           {/* Flashcards */}
           <button
             onClick={() => navigate('/cards')}
             id="start-flashcards-btn"
-            className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-4 flex flex-col items-center gap-2
-                       hover:bg-[#DBEAFE] hover:border-[#93C5FD] hover:shadow-md
-                       active:scale-95 transition-all duration-150 group"
+            className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-3 flex flex-col items-center gap-1.5
+                       hover:bg-[#DBEAFE] active:scale-95 transition-all group text-center"
           >
-            <span className="text-2xl group-hover:scale-110 transition-transform duration-150">🃏</span>
-            <span className="chinese text-xs font-bold text-[#1D4ED8] leading-tight">单词卡</span>
-            <span className="text-[#64748B] text-[10px]">Flashcards</span>
+            <span className="text-2xl group-hover:scale-110 transition-transform">🃏</span>
+            <span className="chinese text-[11px] font-bold text-[#1D4ED8] leading-tight">单词卡</span>
+            <span className="text-[#64748B] text-[9px]">Cards</span>
           </button>
 
           {/* Quiz */}
           <button
             onClick={() => navigate('/quiz')}
             id="start-quiz-btn"
-            className="bg-[#FAF5FF] border border-[#DDD6FE] rounded-2xl p-4 flex flex-col items-center gap-2
-                       hover:bg-[#EDE9FE] hover:border-[#C4B5FD] hover:shadow-md
-                       active:scale-95 transition-all duration-150 group"
+            className="bg-[#FAF5FF] border border-[#DDD6FE] rounded-2xl p-3 flex flex-col items-center gap-1.5
+                       hover:bg-[#EDE9FE] active:scale-95 transition-all group text-center"
           >
-            <span className="text-2xl group-hover:scale-110 transition-transform duration-150">🧠</span>
-            <span className="chinese text-xs font-bold text-[#6D28D9] leading-tight">测验</span>
-            <span className="text-[#64748B] text-[10px]">Quiz</span>
+            <span className="text-2xl group-hover:scale-110 transition-transform">🧠</span>
+            <span className="chinese text-[11px] font-bold text-[#6D28D9] leading-tight">测验</span>
+            <span className="text-[#64748B] text-[9px]">Quiz</span>
           </button>
 
           {/* Games */}
           <button
             onClick={() => navigate('/games')}
             id="start-games-btn"
-            className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-4 flex flex-col items-center gap-2
-                       hover:bg-[#D1FAE5] hover:border-[#6EE7B7] hover:shadow-md
-                       active:scale-95 transition-all duration-150 group"
+            className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-3 flex flex-col items-center gap-1.5
+                       hover:bg-[#D1FAE5] active:scale-95 transition-all group text-center"
           >
-            <span className="text-2xl group-hover:scale-110 transition-transform duration-150">🎮</span>
-            <span className="chinese text-xs font-bold text-[#065F46] leading-tight">游戏</span>
-            <span className="text-[#64748B] text-[10px]">Games</span>
+            <span className="text-2xl group-hover:scale-110 transition-transform">🎮</span>
+            <span className="chinese text-[11px] font-bold text-[#065F46] leading-tight">游戏</span>
+            <span className="text-[#64748B] text-[9px]">Games</span>
           </button>
         </div>
       </div>
@@ -161,10 +245,10 @@ export default function Home() {
       {/* ── Hot Topics ── */}
       <div className="px-5 pb-5">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="chinese font-bold text-[#0F172A] text-base">🔥 热门分类</h3>
+          <h3 className="chinese font-bold text-[#0F172A] text-base">🔥 热门词汇分类</h3>
           <button onClick={() => navigate('/topics')}
-            className="text-[#2563EB] text-sm chinese hover:text-[#1D4ED8] transition-colors">
-            全部 →
+            className="text-[#2563EB] text-xs font-bold chinese hover:text-[#1D4ED8] transition-colors">
+            全部分类 →
           </button>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -176,9 +260,9 @@ export default function Home() {
                 key={topic}
                 id={`topic-${topic}-btn`}
                 onClick={() => navigate(`/cards/${topic}`)}
-                className="bg-white border border-[#E2E8F0] rounded-2xl p-4 flex items-center gap-3
+                className="bg-white border border-[#E2E8F0] rounded-2xl p-3.5 flex items-center gap-3
                            hover:border-[#93C5FD] hover:shadow-sm hover:bg-[#F8FAFC]
-                           active:scale-95 transition-all duration-150 text-left"
+                           active:scale-95 transition-all text-left"
               >
                 <div className={`w-10 h-10 rounded-xl ${meta.color} flex items-center justify-center text-xl shadow-sm flex-shrink-0`}>
                   {meta.emoji}
@@ -202,7 +286,7 @@ export default function Home() {
               <span className="text-xl">{dailyDialogue.scenarioEmoji}</span>
               <div>
                 <p className="chinese font-bold text-[#0F172A] text-sm">{dailyDialogue.titleZh}</p>
-                <p className="text-[#64748B] text-xs">今日情景对话 · 每天更新</p>
+                <p className="text-[#64748B] text-xs">今日情景对话 · 每日更新</p>
               </div>
             </div>
             <button
