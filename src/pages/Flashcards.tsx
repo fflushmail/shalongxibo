@@ -3,14 +3,18 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useSwipeable } from 'react-swipeable'
 import { VOCABULARY, getWordsByTopic, TOPIC_META } from '../data/vocabulary'
 import { useProgress } from '../contexts/ProgressContext'
+import { useLanguage } from '../contexts/LanguageContext'
+import { topicLabel } from '../utils/topicLabel'
 import FlashCard from '../components/FlashCard'
 import { stopAllAudio } from '../utils/audioManager'
+import { stopSpeaking } from '../utils/tts'
 import type { Word } from '../types'
 
 export default function Flashcards() {
   const { topic } = useParams<{ topic?: string }>()
   const navigate = useNavigate()
   const { markLearned, isLearned } = useProgress()
+  const { t, isChineseMode, uiFont } = useLanguage()
 
   const words: Word[] = topic ? getWordsByTopic(topic) : VOCABULARY
   const topicMeta = topic ? TOPIC_META[topic] : null
@@ -25,17 +29,21 @@ export default function Flashcards() {
   const current = filtered[index]
   const progress = filtered.length > 0 ? (index / filtered.length) * 100 : 0
 
+  const stopAudio = useCallback(() => {
+    stopAllAudio()
+    stopSpeaking()
+  }, [])
+
   // Stop audio on unmount or card advance
   useEffect(() => {
     return () => {
-      stopAllAudio()
+      stopAudio()
     }
-  }, [])
+  }, [stopAudio])
 
   const advance = useCallback((dir: 'left' | 'right') => {
     if (!current) return
-    // Immediately stop any playing audio when card advances
-    stopAllAudio()
+    stopAudio()
 
     if (dir === 'right') markLearned(current.id)
     setExitDir(dir)
@@ -44,7 +52,7 @@ export default function Flashcards() {
       setExitDir(null)
       setDragX(0)
     }, 280)
-  }, [current, markLearned, filtered.length])
+  }, [current, markLearned, filtered.length, stopAudio])
 
   const handlers = useSwipeable({
     onSwipedLeft: () => advance('left'),
@@ -57,9 +65,9 @@ export default function Flashcards() {
 
   // Reset index and stop audio when topic/filter changes
   useEffect(() => {
-    stopAllAudio()
+    stopAudio()
     setIndex(0)
-  }, [topic, filter])
+  }, [topic, filter, stopAudio])
 
   const cardStyle: React.CSSProperties = exitDir
     ? {
@@ -79,18 +87,11 @@ export default function Flashcards() {
   const done = index >= filtered.length
 
   const TOPICS_LIST = [
-    { key: 'all', label: '全部' },
-    { key: 'greetings', label: TOPIC_META['greetings']?.labelZh || '问候' },
-    { key: 'daily', label: TOPIC_META['daily']?.labelZh || '日常' },
-    { key: 'food', label: TOPIC_META['food']?.labelZh || '食物' },
-    { key: 'work', label: TOPIC_META['work']?.labelZh || '工作' },
-    { key: 'slang', label: TOPIC_META['slang']?.labelZh || '俚语' },
-    { key: 'numbers', label: TOPIC_META['numbers']?.labelZh || '数字' },
-    { key: 'verbs', label: TOPIC_META['verbs']?.labelZh || '动词' },
-    { key: 'health', label: TOPIC_META['health']?.labelZh || '健康' },
-    { key: 'shopping', label: TOPIC_META['shopping']?.labelZh || '购物' },
-    { key: 'transportation', label: TOPIC_META['transportation']?.labelZh || '交通' },
-    { key: 'directions', label: TOPIC_META['directions']?.labelZh || '方向' },
+    { key: 'all', label: t('filterAll') },
+    ...(['greetings', 'daily', 'food', 'work', 'slang', 'numbers', 'verbs', 'health', 'shopping', 'transportation', 'directions'] as const).map(key => ({
+      key,
+      label: topicLabel(TOPIC_META[key], isChineseMode, key),
+    })),
   ]
 
   return (
@@ -99,24 +100,24 @@ export default function Flashcards() {
       <div className="bg-gradient-to-r from-deep-blue to-sky-blue px-5 page-header safe-top">
         <div className="flex items-center gap-3 mb-3">
           <button
-            onClick={() => { stopAllAudio(); navigate(-1) }}
+            onClick={() => { stopAudio(); navigate(-1) }}
             className="text-white/80 text-2xl w-8 active:scale-90 transition-transform"
           >
-            ‹
+            {isChineseMode ? '›' : '‹'}
           </button>
           <div className="flex-1 min-w-0">
-            <h1 className="chinese text-white font-bold text-lg leading-tight truncate">
-              {topicMeta ? `${topicMeta.emoji} ${topicMeta.labelZh}` : '🃏 所有单词 - 单词卡'}
+            <h1 className={`${uiFont} text-white font-bold text-lg leading-tight truncate`}>
+              {topicMeta ? `${topicMeta.emoji} ${topicLabel(topicMeta, isChineseMode, topic)}` : t('cardsAllTitle')}
             </h1>
-            <p className="text-white/60 text-xs">{filtered.length} 张卡片</p>
+            <p className="text-white/60 text-xs">{t('cardsCount', { n: filtered.length })}</p>
           </div>
           <button
             onClick={() => setFilter(f => f === 'all' ? 'unlearned' : 'all')}
-            className={`text-xs px-3 py-1.5 rounded-full chinese transition-all flex-shrink-0 ${
+            className={`text-xs px-3 py-1.5 rounded-full ${uiFont} transition-all flex-shrink-0 ${
               filter === 'unlearned' ? 'bg-gold text-white shadow-sm' : 'bg-white/20 text-white hover:bg-white/30'
             }`}
           >
-            {filter === 'all' ? '全部' : '未学'}
+            {filter === 'all' ? t('filterAll') : t('filterUnlearned')}
           </button>
         </div>
 
@@ -136,22 +137,22 @@ export default function Flashcards() {
       {/* 2. Category Selection Bar directly beneath Header Banner in document flow */}
       <div className="bg-sand border-b border-gray-200/70 py-2.5 px-4 shadow-sm z-10 flex-shrink-0">
         <div className="flex gap-2 overflow-x-auto no-scrollbar py-0.5">
-          {TOPICS_LIST.map(t => {
-            const isActive = (topic || 'all') === t.key
+          {TOPICS_LIST.map(item => {
+            const isActive = (topic || 'all') === item.key
             return (
               <button
-                key={t.key}
+                key={item.key}
                 onClick={() => {
-                  stopAllAudio()
-                  navigate(t.key === 'all' ? '/cards' : `/cards/${t.key}`)
+                  stopAudio()
+                  navigate(item.key === 'all' ? '/cards' : `/cards/${item.key}`)
                 }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold chinese transition-all flex-shrink-0 active:scale-95 ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold ${uiFont} transition-all flex-shrink-0 active:scale-95 ${
                   isActive
                     ? 'bg-deep-blue text-white shadow-sm'
                     : 'bg-white text-gray-600 border border-gray-200 hover:border-sky-blue/40'
                 }`}
               >
-                {t.label}
+                {item.label}
               </button>
             )
           })}
@@ -163,23 +164,23 @@ export default function Flashcards() {
         {filtered.length === 0 ? (
           <div className="glass-card p-8 text-center max-w-xs mx-auto">
             <p className="text-5xl mb-3">🎉</p>
-            <p className="chinese font-bold text-gray-800 text-lg mb-1">没有单词了！</p>
-            <p className="chinese text-gray-500 text-sm mb-5">切换到"全部"模式查看所有词卡</p>
-            <button onClick={() => setFilter('all')} className="btn-primary chinese text-sm py-2 px-6">
-              显示全部单词
+            <p className={`${uiFont} font-bold text-gray-800 text-lg mb-1`}>{t('cardsEmptyTitle')}</p>
+            <p className={`${uiFont} text-gray-500 text-sm mb-5`}>{t('cardsEmptySub')}</p>
+            <button onClick={() => setFilter('all')} className={`btn-primary ${uiFont} text-sm py-2 px-6`}>
+              {t('cardsShowAll')}
             </button>
           </div>
         ) : done ? (
           <div className="glass-card p-8 text-center max-w-xs mx-auto animate-fade-in">
             <p className="text-6xl mb-3">⭐</p>
-            <p className="chinese font-black text-deep-blue text-2xl mb-1">太棒了！</p>
-            <p className="chinese text-gray-600 text-sm mb-6">你学完了这一组单词卡！</p>
+            <p className={`${uiFont} font-black text-deep-blue text-2xl mb-1`}>{t('cardsDoneTitle')}</p>
+            <p className={`${uiFont} text-gray-600 text-sm mb-6`}>{t('cardsDoneSub')}</p>
             <div className="flex flex-col gap-2.5 w-full">
-              <button onClick={() => setIndex(0)} className="btn-primary chinese text-sm py-2.5">
-                🔄 重新开始
+              <button onClick={() => setIndex(0)} className={`btn-primary ${uiFont} text-sm py-2.5`}>
+                {t('cardsRestart')}
               </button>
-              <button onClick={() => { stopAllAudio(); navigate('/quiz') }} className="btn-gold chinese text-sm py-2.5">
-                📝 去测验 →
+              <button onClick={() => { stopAudio(); navigate('/quiz') }} className={`btn-gold ${uiFont} text-sm py-2.5`}>
+                {t('cardsGoQuiz')}
               </button>
             </div>
           </div>
@@ -189,7 +190,7 @@ export default function Flashcards() {
             className="w-full relative flex items-center justify-center my-auto"
             style={{ touchAction: 'pan-y' }}
           >
-            {/* Key = current.id ensures card resets to Hebrew front side on word change */}
+            {/* Key = current.id ensures card resets to front side on word change */}
             <FlashCard
               key={current.id}
               word={current}
@@ -207,20 +208,20 @@ export default function Flashcards() {
           <button
             onClick={() => advance('left')}
             id="skip-card-btn"
-            className="flex-1 py-3.5 rounded-2xl bg-red-50 text-red-500 font-bold chinese text-sm
-                       border border-red-100 active:scale-95 hover:bg-red-100 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            className={`flex-1 py-3.5 rounded-2xl bg-red-50 text-red-500 font-bold ${uiFont} text-sm
+                       border border-red-100 active:scale-95 hover:bg-red-100 transition-all flex items-center justify-center gap-1.5 shadow-sm`}
           >
             <span>✕</span>
-            <span>跳过</span>
+            <span>{t('btnSkip')}</span>
           </button>
           <button
             onClick={() => advance('right')}
             id="learned-card-btn"
-            className="flex-1 py-3.5 rounded-2xl bg-emerald-50 text-emerald-600 font-bold chinese text-sm
-                       border border-emerald-100 active:scale-95 hover:bg-emerald-100 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            className={`flex-1 py-3.5 rounded-2xl bg-emerald-50 text-emerald-600 font-bold ${uiFont} text-sm
+                       border border-emerald-100 active:scale-95 hover:bg-emerald-100 transition-all flex items-center justify-center gap-1.5 shadow-sm`}
           >
             <span>✓</span>
-            <span>学会了</span>
+            <span>{t('btnLearned')}</span>
           </button>
         </div>
       )}

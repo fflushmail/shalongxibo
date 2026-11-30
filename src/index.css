@@ -64,7 +64,14 @@
   .hebrew {
     direction: rtl;
     font-family: 'Frank Ruhl Libre', serif;
-    unicode-bidi: bidi-override;
+    unicode-bidi: isolate;
+  }
+
+  /* Hebrew UI text (preserves embedded Latin/digits in RTL) */
+  .hebrew-ui {
+    direction: rtl;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    unicode-bidi: isolate;
   }
 
   /* Hebrew handwriting font */

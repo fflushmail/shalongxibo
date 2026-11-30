@@ -1,22 +1,38 @@
 import Papa from 'papaparse'
+import { pinyin } from 'pinyin-pro'
 import type { Word } from '../types'
+import { EXPLANATIONS_HE, EXPLANATIONS_HE_APPROVED } from './explanationsHe'
+
+export interface TopicMeta { emoji: string; label: string; labelZh: string; labelHe: string; color: string }
 
 // Topic to emoji mapping for UI
-export const TOPIC_META: Record<string, { emoji: string; label: string; labelZh: string; color: string }> = {
-  greetings:      { emoji: '👋', label: 'Greetings',     labelZh: '问候',   color: 'bg-emerald-500' },
-  daily:          { emoji: '🌅', label: 'Daily Life',     labelZh: '日常',   color: 'bg-sky-500' },
-  food:           { emoji: '🥙', label: 'Food',           labelZh: '食物',   color: 'bg-orange-500' },
-  work:           { emoji: '🔨', label: 'Work',           labelZh: '工作',   color: 'bg-amber-600' },
-  numbers:        { emoji: '🔢', label: 'Numbers',        labelZh: '数字',   color: 'bg-violet-500' },
-  slang:          { emoji: '😎', label: 'Slang',          labelZh: '俚语',   color: 'bg-pink-500' },
-  shopping:       { emoji: '🛒', label: 'Shopping',       labelZh: '购物',   color: 'bg-teal-500' },
-  transportation: { emoji: '🚌', label: 'Transport',      labelZh: '交通',   color: 'bg-blue-500' },
-  health:         { emoji: '🏥', label: 'Health',         labelZh: '健康',   color: 'bg-red-500' },
-  emergency:      { emoji: '🚨', label: 'Emergency',      labelZh: '紧急',   color: 'bg-red-700' },
-  directions:     { emoji: '🗺️', label: 'Directions',    labelZh: '方向',   color: 'bg-indigo-500' },
-  rules:          { emoji: '⚠️', label: 'Rules & Signs', labelZh: '规则',   color: 'bg-yellow-600' },
-  verbs:          { emoji: '⚡', label: 'Verbs',          labelZh: '动词',   color: 'bg-cyan-600' },
-  money:          { emoji: '💰', label: 'Money',          labelZh: '金钱',   color: 'bg-lime-600' },
+export const TOPIC_META: Record<string, TopicMeta> = {
+  greetings:      { emoji: '👋', label: 'Greetings',     labelZh: '问候', labelHe: 'ברכות',        color: 'bg-emerald-500' },
+  daily:          { emoji: '🌅', label: 'Daily Life',     labelZh: '日常', labelHe: 'יום-יום',      color: 'bg-sky-500' },
+  food:           { emoji: '🥙', label: 'Food',           labelZh: '食物', labelHe: 'אוכל',         color: 'bg-orange-500' },
+  work:           { emoji: '🔨', label: 'Work',           labelZh: '工作', labelHe: 'עבודה',        color: 'bg-amber-600' },
+  numbers:        { emoji: '🔢', label: 'Numbers',        labelZh: '数字', labelHe: 'מספרים',       color: 'bg-violet-500' },
+  slang:          { emoji: '😎', label: 'Slang',          labelZh: '俚语', labelHe: 'סלנג',         color: 'bg-pink-500' },
+  shopping:       { emoji: '🛒', label: 'Shopping',       labelZh: '购物', labelHe: 'קניות',        color: 'bg-teal-500' },
+  transportation: { emoji: '🚌', label: 'Transport',      labelZh: '交通', labelHe: 'תחבורה',       color: 'bg-blue-500' },
+  health:         { emoji: '🏥', label: 'Health',         labelZh: '健康', labelHe: 'בריאות',       color: 'bg-red-500' },
+  emergency:      { emoji: '🚨', label: 'Emergency',      labelZh: '紧急', labelHe: 'חירום',        color: 'bg-red-700' },
+  directions:     { emoji: '🗺️', label: 'Directions',    labelZh: '方向', labelHe: 'כיוונים',      color: 'bg-indigo-500' },
+  rules:          { emoji: '⚠️', label: 'Rules & Signs', labelZh: '规则', labelHe: 'חוקים ושלטים', color: 'bg-yellow-600' },
+  verbs:          { emoji: '⚡', label: 'Verbs',          labelZh: '动词', labelHe: 'פעלים',        color: 'bg-cyan-600' },
+  money:          { emoji: '💰', label: 'Money',          labelZh: '金钱', labelHe: 'כסף',          color: 'bg-lime-600' },
+}
+
+/** Strip Hebrew-mode annotations like （男的） / (货币) so only the Chinese word remains. */
+export function cleanHanzi(hanzi: string): string {
+  return hanzi.replace(/\s*[（(][^）)]*[）)]\s*/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+function toPinyin(hanzi: string): string {
+  return cleanHanzi(hanzi)
+    .split('/')
+    .map(part => pinyin(part.trim(), { toneType: 'symbol', nonZh: 'consecutive' }))
+    .join(' / ')
 }
 
 // Word-specific curated Unsplash images keyed by romanized pronunciation
@@ -360,6 +376,8 @@ function parseVocabulary(): Word[] {
       audioUrl,
       imageUrl: WORD_IMAGES[romanized] || TOPIC_FALLBACK_IMAGES[topic] || TOPIC_FALLBACK_IMAGES.daily,
       explanation,
+      pinyin: toPinyin(hanzi),
+      explanationHe: EXPLANATIONS_HE_APPROVED ? (EXPLANATIONS_HE[id] || '') : '',
     } satisfies Word
   }).filter(w => w.hebrew && w.hanzi)
 }

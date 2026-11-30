@@ -2,15 +2,20 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useProgress } from '../contexts/ProgressContext'
+import { useLanguage } from '../contexts/LanguageContext'
 import { VOCABULARY, TOPIC_META } from '../data/vocabulary'
+import { topicLabel } from '../utils/topicLabel'
 
 export default function Profile() {
   const { user, updateDisplayName } = useAuth()
   const { learnedIds, totalLearned, streak, quizStats, resetAllProgress } = useProgress()
+  const { t, isChineseMode, uiFont, mode, setMode } = useLanguage()
   const navigate = useNavigate()
 
+  const displayName = user?.displayName === '学习者' ? t('defaultNickname') : (user?.displayName || t('defaultNickname'))
+
   const [isEditingName, setIsEditingName] = useState(false)
-  const [nameInput, setNameInput] = useState(user?.displayName || '学习者')
+  const [nameInput, setNameInput] = useState(displayName)
 
   const total = VOCABULARY.length
   const pct = Math.round((totalLearned / total) * 100)
@@ -27,7 +32,7 @@ export default function Profile() {
   }
 
   const handleReset = () => {
-    if (window.confirm('确定要清除所有学习记录吗？此操作将重置已背单词与测验成绩。')) {
+    if (window.confirm(t('resetConfirm'))) {
       resetAllProgress()
     }
   }
@@ -47,41 +52,66 @@ export default function Profile() {
                   type="text"
                   value={nameInput}
                   onChange={e => setNameInput(e.target.value)}
-                  className="bg-white/20 text-white rounded-lg px-2.5 py-1 text-base font-bold focus:outline-none focus:bg-white/30 w-32 chinese"
+                  className={`bg-white/20 text-white rounded-lg px-2.5 py-1 text-base font-bold focus:outline-none focus:bg-white/30 w-32 ${uiFont}`}
                   maxLength={12}
                 />
                 <button
                   onClick={handleSaveName}
-                  className="bg-gold text-white text-xs px-2.5 py-1 rounded-lg font-bold chinese active:scale-95"
+                  className={`bg-gold text-white text-xs px-2.5 py-1 rounded-lg font-bold ${uiFont} active:scale-95`}
                 >
-                  保存
+                  {t('saveBtn')}
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <p className="text-white font-black text-xl truncate chinese">{user?.displayName || '学习者'}</p>
+                <p className={`text-white font-black text-xl truncate ${uiFont}`}>{displayName}</p>
                 <button
-                  onClick={() => setIsEditingName(true)}
-                  className="text-white/60 hover:text-white text-xs chinese bg-white/10 px-2 py-0.5 rounded-full"
+                  onClick={() => { setNameInput(displayName); setIsEditingName(true) }}
+                  className={`text-white/60 hover:text-white text-xs ${uiFont} bg-white/10 px-2 py-0.5 rounded-full`}
                 >
-                  ✏️ 修改
+                  {t('editBtn')}
                 </button>
               </div>
             )}
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-white/80 text-xs chinese">📱 本机离线档案</span>
-              <span className="text-gold font-bold text-xs">🔥 连续 {streak} 天</span>
+              <span className={`text-white/80 text-xs ${uiFont}`}>{t('offlineProfile')}</span>
+              <span className="text-gold font-bold text-xs">{t('streakShort', { n: streak })}</span>
             </div>
           </div>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-6">
+        {/* Language / mode selector */}
+        <div className="glass-card p-4 mb-4 shadow-sm">
+          <p className={`${uiFont} font-bold text-gray-700 text-sm mb-1`}>{t('learningLanguageTitle')}</p>
+          <p className={`${uiFont} text-gray-400 text-xs mb-3`}>{t('switchLanguageHint')}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              { m: 'learnHebrew' as const, flag: '🇨🇳', label: t('langLearnHebrew'), font: 'chinese' },
+              { m: 'learnChinese' as const, flag: '🇮🇱', label: t('langLearnChinese'), font: 'hebrew-ui' },
+            ]).map(opt => (
+              <button
+                key={opt.m}
+                id={`profile-lang-${opt.m}`}
+                onClick={() => setMode(opt.m)}
+                className={`${opt.font} py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
+                  mode === opt.m
+                    ? 'bg-deep-blue text-white border-deep-blue shadow-sm'
+                    : 'bg-white text-gray-600 border-gray-200 hover:border-sky-blue'
+                }`}
+              >
+                <span className="me-1">{opt.flag}</span>{opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Overall progress */}
         <div className="glass-card p-5 mb-4 shadow-sm">
-          <p className="chinese font-bold text-gray-700 mb-4 flex items-center justify-between">
-            <span>📊 学习总览</span>
-            <span className="text-xs text-sky-blue font-normal">已掌握 {totalLearned} / {total} 词</span>
+          <p className={`${uiFont} font-bold text-gray-700 mb-4 flex items-center justify-between`}>
+            <span>{t('overviewTitle')}</span>
+            <span className="text-xs text-sky-blue font-normal">{t('masteredCount', { a: totalLearned, b: total })}</span>
           </p>
           <div className="flex items-center gap-5">
             {/* Ring */}
@@ -100,11 +130,11 @@ export default function Profile() {
               </div>
             </div>
             <div className="flex-1">
-              <p className="chinese text-3xl font-black text-deep-blue">{totalLearned}</p>
-              <p className="chinese text-gray-500 text-xs">总词汇完成度</p>
+              <p className={`${uiFont} text-3xl font-black text-deep-blue`}>{totalLearned}</p>
+              <p className={`${uiFont} text-gray-500 text-xs`}>{t('totalVocabCompletion')}</p>
               <div className="flex items-center gap-1 mt-2">
-                <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold chinese">
-                  🔥 连续学习 {streak} 天
+                <span className={`text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold ${uiFont}`}>
+                  {t('streakContinuous', { n: streak })}
                 </span>
               </div>
             </div>
@@ -113,33 +143,33 @@ export default function Profile() {
 
         {/* Quiz performance */}
         <div className="glass-card p-4 mb-4 shadow-sm">
-          <p className="chinese font-bold text-gray-700 text-sm mb-3">📝 测验战绩</p>
+          <p className={`${uiFont} font-bold text-gray-700 text-sm mb-3`}>{t('quizStatsTitle')}</p>
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="bg-gray-50 rounded-xl p-2.5">
-              <p className="text-xs text-gray-400 chinese">完成测验</p>
-              <p className="text-xl font-black text-deep-blue mt-0.5">{quizStats.totalQuizzes} 次</p>
+              <p className={`text-xs text-gray-400 ${uiFont}`}>{t('quizzesCompleted')}</p>
+              <p className="text-xl font-black text-deep-blue mt-0.5">{t('timesUnit', { n: quizStats.totalQuizzes })}</p>
             </div>
             <div className="bg-gray-50 rounded-xl p-2.5">
-              <p className="text-xs text-gray-400 chinese">最高单次得分</p>
-              <p className="text-xl font-black text-gold mt-0.5">{quizStats.bestScore} 分</p>
+              <p className={`text-xs text-gray-400 ${uiFont}`}>{t('bestScore')}</p>
+              <p className="text-xl font-black text-gold mt-0.5">{t('pointsUnit', { n: quizStats.bestScore })}</p>
             </div>
           </div>
         </div>
 
         {/* Topic breakdown */}
         <div className="glass-card p-5 mb-5 shadow-sm">
-          <p className="chinese font-bold text-gray-700 mb-4">📚 各分类掌握情况</p>
+          <p className={`${uiFont} font-bold text-gray-700 mb-4`}>{t('topicBreakdownTitle')}</p>
           <div className="space-y-3">
-            {topicStats.slice(0, 10).map(({ topic, total: t, learned }) => {
-              const meta = TOPIC_META[topic] || { emoji: '📝', labelZh: topic }
-              const p = Math.round((learned / t) * 100)
+            {topicStats.slice(0, 10).map(({ topic, total: topicTotal, learned }) => {
+              const meta = TOPIC_META[topic] || { emoji: '📝', labelZh: topic, labelHe: topic }
+              const p = Math.round((learned / topicTotal) * 100)
               return (
                 <div key={topic} className="flex items-center gap-3">
                   <span className="text-lg w-6 text-center">{meta.emoji}</span>
                   <div className="flex-1">
                     <div className="flex justify-between mb-1">
-                      <span className="chinese text-gray-700 text-xs font-semibold">{meta.labelZh}</span>
-                      <span className="chinese text-gray-400 text-xs">{learned}/{t}</span>
+                      <span className={`${uiFont} text-gray-700 text-xs font-semibold`}>{topicLabel(meta, isChineseMode, topic)}</span>
+                      <span className={`${uiFont} text-gray-400 text-xs`}>{learned}/{topicTotal}</span>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-1.5">
                       <div
@@ -158,15 +188,15 @@ export default function Profile() {
         <div className="space-y-3 pb-6">
           <button
             onClick={() => navigate('/cards')}
-            className="btn-primary w-full chinese shadow-md py-3 text-sm"
+            className={`btn-primary w-full ${uiFont} shadow-md py-3 text-sm`}
           >
-            🃏 继续学习单词卡
+            {t('continueCards')}
           </button>
           <button
             onClick={handleReset}
-            className="w-full py-2.5 rounded-xl text-gray-400 hover:text-red-500 bg-transparent chinese text-xs active:scale-95 transition-all text-center"
+            className={`w-full py-2.5 rounded-xl text-gray-400 hover:text-red-500 bg-transparent ${uiFont} text-xs active:scale-95 transition-all text-center`}
           >
-            ⚠️ 清除本地学习进度重置
+            {t('resetProgressBtn')}
           </button>
         </div>
       </div>

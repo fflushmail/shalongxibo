@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { useLanguage, type TranslationKey } from '../contexts/LanguageContext'
 
 type Tab = 'signin' | 'signup'
 
 export default function Login() {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle, firebaseUser, loading: authLoading } = useAuth()
+  const { t, uiFont, mode, setMode, isChineseMode } = useLanguage()
   const navigate = useNavigate()
 
   const [tab, setTab] = useState<Tab>('signin')
@@ -25,25 +27,16 @@ export default function Login() {
       <div className="min-h-full flex items-center justify-center bg-sand">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-sky-blue border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="chinese text-gray-500">加载中...</p>
+          <p className={`${uiFont} text-gray-500`}>{t('loading')}</p>
         </div>
       </div>
     )
   }
 
-  const ERROR_MESSAGES: Record<string, string> = {
-    'auth/user-not-found': '用户不存在，请注册',
-    'auth/wrong-password': '密码错误，请重试',
-    'auth/email-already-in-use': '该邮箱已注册，请直接登录',
-    'auth/weak-password': '密码至少需要6位字符',
-    'auth/invalid-email': '邮箱格式不正确',
-    'auth/invalid-credential': '邮箱或密码错误',
-    'auth/too-many-requests': '尝试次数太多，请稍后再试',
-    'auth/network-request-failed': '网络连接失败，请检查网络',
-    'auth/popup-blocked': '弹窗被阻止，请允许弹窗后重试',
-    'auth/popup-closed-by-user': '登录窗口已关闭',
-    'auth/cancelled-popup-request': '登录已取消',
-    'auth/operation-not-allowed': '此登录方式未启用，请联系管理员',
+  const errorMessage = (code: string, fallback: string) => {
+    if (!code.startsWith('auth/')) return fallback
+    const translated = t(code as TranslationKey)
+    return translated !== code ? translated : fallback
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -58,7 +51,7 @@ export default function Login() {
       }
     } catch (err: unknown) {
       const code = (err as { code?: string }).code || ''
-      setError(ERROR_MESSAGES[code] || `登录失败 (${code || '请检查网络或重试'})`)
+      setError(errorMessage(code, t('loginFailed', { code: code || t('loginFailedGeneric') })))
     } finally {
       setLoading(false)
     }
@@ -71,7 +64,7 @@ export default function Login() {
       await signInWithGoogle()
     } catch (err: unknown) {
       const code = (err as { code?: string }).code || ''
-      setError(ERROR_MESSAGES[code] || 'Google 登录失败，请重试')
+      setError(errorMessage(code, t('loginGoogleFailed')))
     } finally {
       setLoading(false)
     }
@@ -80,33 +73,60 @@ export default function Login() {
   return (
     <div className="min-h-full flex flex-col bg-gradient-to-b from-deep-blue to-sky-blue/30 overflow-y-auto">
       {/* Hero top */}
-      <div className="pt-12 pb-6 px-6 text-center safe-top">
+      <div className="pt-12 pb-6 px-6 text-center safe-top relative">
         <button
           onClick={() => navigate(-1)}
-          className="absolute top-12 left-5 text-white/80 text-2xl w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
+          className="absolute top-12 start-5 text-white/80 text-2xl w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"
         >
-          ‹
+          {isChineseMode ? '›' : '‹'}
         </button>
-        <img src="/logo.png" alt="沙龙希伯" className="w-20 h-20 rounded-3xl shadow-2xl mx-auto mb-3" />
-        <h1 className="chinese text-white font-black text-2xl mb-0.5">沙龙希伯</h1>
-        <p className="text-white/60 text-xs font-mono">Shalom Xibo · האלפבית והעברית</p>
-        <p className="chinese text-white/80 text-xs mt-1.5">登录可同步学习数据，不登录亦可免费无缝学习</p>
+
+        {/* Language / learning-mode switcher */}
+        <div
+          id="login-language-switch"
+          role="radiogroup"
+          aria-label="Language"
+          className="absolute top-12 end-5 flex bg-white/15 backdrop-blur-md rounded-full p-1 border border-white/20 shadow-lg"
+        >
+          {([
+            { m: 'learnHebrew' as const, flag: '🇨🇳', label: '中文', font: 'chinese' },
+            { m: 'learnChinese' as const, flag: '🇮🇱', label: 'עברית', font: 'hebrew-ui' },
+          ]).map(opt => (
+            <button
+              key={opt.m}
+              id={`lang-${opt.m}`}
+              role="radio"
+              aria-checked={mode === opt.m}
+              onClick={() => { setMode(opt.m); setError('') }}
+              className={`${opt.font} text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-300 ${
+                mode === opt.m ? 'bg-white text-deep-blue shadow-md scale-105' : 'text-white/80 hover:text-white'
+              }`}
+            >
+              <span className="me-1">{opt.flag}</span>{opt.label}
+            </button>
+          ))}
+        </div>
+
+        <img src="/logo.png" alt={t('appName')} className="w-20 h-20 rounded-3xl shadow-2xl mx-auto mb-3 mt-6" />
+        <h1 className={`${uiFont} text-white font-black text-2xl mb-0.5`}>{t('appName')}</h1>
+        <p className="text-white/60 text-xs font-mono">{t('appSubtitle')}</p>
+        <p className={`${uiFont} text-white/80 text-xs mt-1.5`}>{t('loginTagline')}</p>
       </div>
 
       {/* Form Card */}
       <div className="flex-1 bg-sand rounded-t-[2rem] px-6 pt-6 pb-10 shadow-2xl">
         {/* Tab toggle */}
         <div className="bg-gray-200/80 rounded-2xl p-1 flex mb-5">
-          {(['signin', 'signup'] as Tab[]).map(t => (
+          {(['signin', 'signup'] as Tab[]).map(t2 => (
             <button
-              key={t}
-              id={`auth-tab-${t}`}
-              onClick={() => { setTab(t); setError('') }}
-              className={`flex-1 py-2.5 rounded-xl text-sm chinese font-bold transition-all ${
-                tab === t ? 'bg-white text-deep-blue shadow-md' : 'text-gray-500'
+              key={t2}
+              id={`auth-tab-${t2}`}
+              onClick={() => { setTab(t2); setError('') }}
+              className={`flex-1 py-2.5 rounded-xl text-sm ${uiFont} font-bold transition-all ${
+                tab === t2 ? 'bg-white text-deep-blue shadow-md' : 'text-gray-500'
               }`}
             >
-              {t === 'signin' ? '🔑 账号登录' : '📝 注册新账号'}
+              {t2 === 'signin' ? t('loginTabSignin') : t('loginTabSignup')}
             </button>
           ))}
         </div>
@@ -126,7 +146,7 @@ export default function Login() {
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
           </svg>
-          <span className="chinese">使用 Google 账号登录</span>
+          <span className={uiFont}>{t('loginGoogle')}</span>
         </button>
 
         <div className="relative mb-4">
@@ -134,14 +154,14 @@ export default function Login() {
             <div className="w-full border-t border-gray-200" />
           </div>
           <div className="relative flex justify-center text-xs">
-            <span className="bg-sand px-3 text-gray-400 chinese">或使用邮箱</span>
+            <span className={`bg-sand px-3 text-gray-400 ${uiFont}`}>{t('loginOrEmail')}</span>
           </div>
         </div>
 
         {/* Email/Password form */}
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="chinese text-xs font-semibold text-gray-600 mb-1 block">邮箱地址</label>
+            <label className={`${uiFont} text-xs font-semibold text-gray-600 mb-1 block`}>{t('loginEmail')}</label>
             <input
               id="email-input"
               type="email"
@@ -155,7 +175,7 @@ export default function Login() {
             />
           </div>
           <div>
-            <label className="chinese text-xs font-semibold text-gray-600 mb-1 block">密码</label>
+            <label className={`${uiFont} text-xs font-semibold text-gray-600 mb-1 block`}>{t('loginPassword')}</label>
             <input
               id="password-input"
               type="password"
@@ -169,14 +189,14 @@ export default function Login() {
                          outline-none bg-white text-gray-800 transition-colors text-sm"
             />
             {tab === 'signup' && (
-              <p className="chinese text-gray-400 text-[11px] mt-1 ml-1">密码至少需要6位字符</p>
+              <p className={`${uiFont} text-gray-400 text-[11px] mt-1 ms-1`}>{t('loginPasswordHint')}</p>
             )}
           </div>
 
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3 flex items-start gap-2">
               <span className="text-red-500 text-sm flex-shrink-0">⚠️</span>
-              <p className="chinese text-red-600 text-xs leading-normal">{error}</p>
+              <p className={`${uiFont} text-red-600 text-xs leading-normal`}>{error}</p>
             </div>
           )}
 
@@ -184,24 +204,25 @@ export default function Login() {
             id="submit-auth-btn"
             type="submit"
             disabled={loading}
-            className="btn-primary w-full chinese disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 py-3.5"
+            className={`btn-primary w-full ${uiFont} disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 py-3.5`}
           >
             {loading ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                处理中...
+                {t('loginProcessing')}
               </>
-            ) : tab === 'signin' ? '🔑 立即登录' : '📝 创建新账号'}
+            ) : tab === 'signin' ? t('loginSubmitSignin') : t('loginSubmitSignup')}
           </button>
         </form>
 
         {/* Guest continue */}
         <div className="mt-5 text-center">
           <button
+            id="guest-continue-btn"
             onClick={() => navigate('/')}
-            className="chinese text-sky-blue font-semibold text-xs underline active:text-deep-blue"
+            className={`${uiFont} text-sky-blue font-semibold text-xs underline active:text-deep-blue`}
           >
-            先不登录，以游客身份继续使用 →
+            {t('loginGuest')}
           </button>
         </div>
       </div>

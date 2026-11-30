@@ -3,14 +3,16 @@ import { useNavigate } from 'react-router-dom'
 import { DIALOGUES, getDailyDialogue } from '../data/dialogues'
 import type { Dialogue } from '../data/dialogues'
 import AudioPlayer from '../components/AudioPlayer'
+import { useLanguage } from '../contexts/LanguageContext'
 
 function DialogueCard({ dialogue, isDaily }: { dialogue: Dialogue; isDaily?: boolean }) {
   const [expanded, setExpanded] = useState(isDaily ?? false)
+  const { t, isChineseMode, uiFont } = useLanguage()
 
   const diffColor = dialogue.difficulty === 'beginner'
     ? 'bg-emerald-100 text-emerald-700'
     : 'bg-amber-100 text-amber-700'
-  const diffLabel = dialogue.difficulty === 'beginner' ? '初级' : '中级'
+  const diffLabel = dialogue.difficulty === 'beginner' ? t('diffBeginner') : t('diffIntermediate')
 
   return (
     <div className={`bg-white rounded-3xl shadow-sm border overflow-hidden transition-all ${
@@ -19,7 +21,7 @@ function DialogueCard({ dialogue, isDaily }: { dialogue: Dialogue; isDaily?: boo
       {/* Card header — tap to expand/collapse */}
       <button
         onClick={() => setExpanded(e => !e)}
-        className="w-full p-4 flex items-center gap-3 text-left"
+        className="w-full p-4 flex items-center gap-3 text-start"
       >
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-blue/20 to-deep-blue/20
                         flex items-center justify-center text-2xl flex-shrink-0">
@@ -28,18 +30,18 @@ function DialogueCard({ dialogue, isDaily }: { dialogue: Dialogue; isDaily?: boo
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
             {isDaily && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-sky-blue text-white chinese font-semibold flex-shrink-0">
-                今日对话
+              <span className={`text-xs px-2 py-0.5 rounded-full bg-sky-blue text-white ${uiFont} font-semibold flex-shrink-0`}>
+                {t('todayDialogue')}
               </span>
             )}
-            <span className={`text-xs px-2 py-0.5 rounded-full chinese flex-shrink-0 ${diffColor}`}>
+            <span className={`text-xs px-2 py-0.5 rounded-full ${uiFont} flex-shrink-0 ${diffColor}`}>
               {diffLabel}
             </span>
           </div>
           <p className="chinese font-bold text-gray-800 text-sm leading-tight">{dialogue.titleZh}</p>
           <p className="text-gray-400 text-xs">{dialogue.scenario}</p>
         </div>
-        <span className={`text-gray-400 text-xl transition-transform flex-shrink-0 ${expanded ? 'rotate-90' : ''}`}>›</span>
+        <span className={`text-gray-400 text-xl transition-transform flex-shrink-0 ${expanded ? 'rotate-90' : ''}`}>{isChineseMode ? '‹' : '›'}</span>
       </button>
 
       {/* Expanded content */}
@@ -49,7 +51,7 @@ function DialogueCard({ dialogue, isDaily }: { dialogue: Dialogue; isDaily?: boo
             <div key={i} className={`rounded-2xl p-4 ${
               i % 2 === 0
                 ? 'bg-gradient-to-r from-deep-blue/5 to-sky-blue/5 border border-sky-blue/10'
-                : 'bg-gray-50 border border-gray-100 ml-4'
+                : 'bg-gray-50 border border-gray-100 ms-4'
             }`}>
               {/* Speaker indicator */}
               <div className="flex items-center gap-2 mb-2">
@@ -81,7 +83,7 @@ function DialogueCard({ dialogue, isDaily }: { dialogue: Dialogue; isDaily?: boo
 
           {/* Practice CTA */}
           <div className="pt-1 text-center">
-            <p className="chinese text-gray-400 text-xs">💡 多读几遍，尝试记住！</p>
+            <p className={`${uiFont} text-gray-400 text-xs`}>{t('dialoguePracticeHint')}</p>
           </div>
         </div>
       )}
@@ -91,6 +93,7 @@ function DialogueCard({ dialogue, isDaily }: { dialogue: Dialogue; isDaily?: boo
 
 export default function DialoguesPage() {
   const navigate = useNavigate()
+  const { t, isChineseMode, uiFont } = useLanguage()
   const daily = getDailyDialogue()
   const [filter, setFilter] = useState<'all' | 'beginner' | 'intermediate'>('all')
 
@@ -103,10 +106,10 @@ export default function DialoguesPage() {
       {/* Header */}
       <div className="bg-gradient-to-r from-deep-blue to-sky-blue px-5 pt-12 pb-6 safe-top">
         <div className="flex items-center gap-3 mb-1">
-          <button onClick={() => navigate(-1)} className="text-white/80 text-2xl">‹</button>
+          <button onClick={() => navigate(-1)} className="text-white/80 text-2xl">{isChineseMode ? '›' : '‹'}</button>
           <div>
-            <h1 className="chinese text-white font-black text-2xl">💬 实用对话</h1>
-            <p className="text-white/60 text-sm">Daily Scenarios · 工作生活情景</p>
+            <h1 className={`${uiFont} text-white font-black text-2xl`}>{t('dialoguesTitle')}</h1>
+            <p className={`${uiFont} text-white/60 text-sm`}>{t('dialoguesSubtitle')}</p>
           </div>
         </div>
       </div>
@@ -114,7 +117,7 @@ export default function DialoguesPage() {
       <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
         {/* Today's dialogue pinned at top */}
         <div>
-          <p className="chinese text-xs text-gray-400 mb-2 font-medium tracking-widest uppercase">📅 今日对话</p>
+          <p className={`${uiFont} text-xs text-gray-400 mb-2 font-medium tracking-widest uppercase`}>{t('todayDialogue')}</p>
           <DialogueCard dialogue={daily} isDaily />
         </div>
 
@@ -124,20 +127,20 @@ export default function DialoguesPage() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-full text-xs chinese font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs ${uiFont} font-medium transition-all ${
                 filter === f
                   ? 'bg-deep-blue text-white'
                   : 'bg-white text-gray-500 border border-gray-200'
               }`}
             >
-              {f === 'all' ? '全部' : f === 'beginner' ? '初级' : '中级'}
+              {f === 'all' ? t('filterAll') : f === 'beginner' ? t('diffBeginner') : t('diffIntermediate')}
             </button>
           ))}
         </div>
 
         {/* All dialogues */}
         <div>
-          <p className="chinese text-xs text-gray-400 mb-2 font-medium tracking-widest uppercase">📚 所有情景</p>
+          <p className={`${uiFont} text-xs text-gray-400 mb-2 font-medium tracking-widest uppercase`}>{t('allScenarios')}</p>
           <div className="space-y-3">
             {filtered.map(d => (
               <DialogueCard key={d.id} dialogue={d} />
@@ -147,9 +150,8 @@ export default function DialoguesPage() {
 
         {/* Tip box */}
         <div className="glass-card p-4">
-          <p className="chinese text-gray-600 text-sm leading-relaxed">
-            💡 <strong>学习建议：</strong>每天练习一个情景对话，大声朗读！
-            听音频模仿发音是最快的学习方法。
+          <p className={`${uiFont} text-gray-600 text-sm leading-relaxed`}>
+            <strong>{t('dialogueTipTitle')}</strong>{t('dialogueTipBody')}
           </p>
         </div>
       </div>

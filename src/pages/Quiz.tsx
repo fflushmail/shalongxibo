@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { VOCABULARY } from '../data/vocabulary'
 import { useProgress } from '../contexts/ProgressContext'
+import { useLanguage } from '../contexts/LanguageContext'
 import AudioPlayer from '../components/AudioPlayer'
 import type { Word } from '../types'
 
@@ -56,6 +57,7 @@ function buildMCQuestions(words: Word[], count = 10): MCQuestion[] {
 export default function Quiz() {
   const [mode, setMode] = useState<QuizMode>('multiple-choice')
   const { markLearned, recordQuizResult } = useProgress()
+  const { t, uiFont } = useLanguage()
 
   // MC state
   const [questions, setQuestions] = useState<MCQuestion[]>([])
@@ -122,24 +124,24 @@ export default function Quiz() {
   }
 
   const scoreEmoji = score >= 8 ? '🏆' : score >= 6 ? '🌟' : score >= 4 ? '💪' : '📖'
-  const scoreMsg = score >= 8 ? '太棒了！' : score >= 6 ? '不错！继续加油！' : score >= 4 ? '还不错，多练练！' : '需要多复习！'
+  const scoreMsg = score >= 8 ? t('quizScoreMsgHigh') : score >= 6 ? t('quizScoreMsgGood') : score >= 4 ? t('quizScoreMsgOk') : t('quizScoreMsgLow')
 
   return (
     <div className="min-h-full flex flex-col bg-sand">
       {/* Header */}
       <div className="bg-gradient-to-r from-deep-blue to-sky-blue px-5 pt-12 pb-5 safe-top">
-        <h1 className="chinese text-white font-black text-2xl mb-4">🧠 测验</h1>
+        <h1 className={`${uiFont} text-white font-black text-2xl mb-4`}>{t('quizTitle')}</h1>
         <div className="bg-white/20 rounded-2xl p-1 flex gap-1">
           {(['multiple-choice', 'self-assess'] as QuizMode[]).map(m => (
             <button
               key={m}
               id={`quiz-mode-${m}`}
               onClick={() => setMode(m)}
-              className={`flex-1 py-2 rounded-xl text-sm chinese font-semibold transition-all ${
+              className={`flex-1 py-2 rounded-xl text-sm ${uiFont} font-semibold transition-all ${
                 mode === m ? 'bg-white text-deep-blue shadow-md' : 'text-white/80 hover:text-white'
               }`}
             >
-              {m === 'multiple-choice' ? '🎯 选择题' : '🔄 自我评估'}
+              {m === 'multiple-choice' ? t('quizModeMC') : t('quizModeSA')}
             </button>
           ))}
         </div>
@@ -153,10 +155,10 @@ export default function Quiz() {
             {finished ? (
               <div className="text-center py-10 animate-fade-in">
                 <div className="text-7xl mb-4">{scoreEmoji}</div>
-                <p className="chinese font-black text-deep-blue text-4xl mb-1">{score}<span className="text-2xl text-gray-400"> / {questions.length}</span></p>
-                <p className="chinese text-gray-500 text-lg mb-8">{scoreMsg}</p>
-                <button onClick={startMC} className="btn-primary chinese w-full mb-3">🔄 再来一次</button>
-                <button onClick={() => setMode('self-assess')} className="btn-gold chinese w-full">试试自我评估 →</button>
+                <p className={`${uiFont} font-black text-deep-blue text-4xl mb-1`}>{score}<span className="text-2xl text-gray-400"> / {questions.length}</span></p>
+                <p className={`${uiFont} text-gray-500 text-lg mb-8`}>{scoreMsg}</p>
+                <button onClick={startMC} className={`btn-primary ${uiFont} w-full mb-3`}>{t('quizRetry')}</button>
+                <button onClick={() => setMode('self-assess')} className={`btn-gold ${uiFont} w-full`}>{t('quizTrySA')}</button>
               </div>
             ) : q ? (
               <>
@@ -227,8 +229,8 @@ export default function Quiz() {
                 </div>
 
                 <div className="mt-5 text-center">
-                  <p className="chinese text-gray-400 text-sm">
-                    得分: <span className="text-deep-blue font-bold text-lg">{score}</span>
+                  <p className={`${uiFont} text-gray-400 text-sm`}>
+                    {t('quizScoreLabel')} <span className="text-deep-blue font-bold text-lg">{score}</span>
                   </p>
                 </div>
               </>
@@ -242,28 +244,28 @@ export default function Quiz() {
             {saFinished ? (
               <div className="text-center py-10 animate-fade-in">
                 <div className="text-6xl mb-4">📊</div>
-                <p className="chinese font-black text-deep-blue text-2xl mb-5">评估完成！</p>
+                <p className={`${uiFont} font-black text-deep-blue text-2xl mb-5`}>{t('quizDoneSA')}</p>
                 {(() => {
                   const know = Object.values(saResults).filter(r => r === 'know').length
                   const unsure = Object.values(saResults).filter(r => r === 'unsure').length
                   const no = Object.values(saResults).filter(r => r === 'no').length
                   return (
-                    <div className="glass-card p-5 mb-8 space-y-4 text-left">
+                    <div className="glass-card p-5 mb-8 space-y-4 text-start">
                       {[
-                        { label: '✅ 已掌握', count: know, color: 'text-emerald-600' },
-                        { label: '🤔 不太确定', count: unsure, color: 'text-amber-500' },
-                        { label: '❌ 需要复习', count: no, color: 'text-red-500' },
+                        { label: t('quizKnow'), count: know, color: 'text-emerald-600' },
+                        { label: t('quizUnsure'), count: unsure, color: 'text-amber-500' },
+                        { label: t('quizNeedReview'), count: no, color: 'text-red-500' },
                       ].map(({ label, count, color }) => (
                         <div key={label} className="flex justify-between items-center">
-                          <span className={`chinese font-medium ${color}`}>{label}</span>
-                          <span className={`chinese font-black text-lg ${color}`}>{count} 词</span>
+                          <span className={`${uiFont} font-medium ${color}`}>{label}</span>
+                          <span className={`${uiFont} font-black text-lg ${color}`}>{count}</span>
                         </div>
                       ))}
                     </div>
                   )
                 })()}
-                <button onClick={startSA} className="btn-primary chinese w-full mb-3">🔄 重新评估</button>
-                <button onClick={() => setMode('multiple-choice')} className="btn-gold chinese w-full">试试选择题 →</button>
+                <button onClick={startSA} className={`btn-primary ${uiFont} w-full mb-3`}>{t('quizReassess')}</button>
+                <button onClick={() => setMode('multiple-choice')} className={`btn-gold ${uiFont} w-full`}>{t('quizTryMC')}</button>
               </div>
             ) : saWord ? (
               <>
@@ -320,21 +322,21 @@ export default function Quiz() {
                 {saFlipped ? (
                   <div className="grid grid-cols-3 gap-3 animate-slide-up">
                     {[
-                      { rating: 'no' as SelfRating, label: '❌ 不会', cls: 'bg-red-50 text-red-500 border-red-100' },
-                      { rating: 'unsure' as SelfRating, label: '🤔 模糊', cls: 'bg-amber-50 text-amber-500 border-amber-100' },
-                      { rating: 'know' as SelfRating, label: '✅ 会了', cls: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+                      { rating: 'no' as SelfRating, label: t('quizRateNo'), cls: 'bg-red-50 text-red-500 border-red-100' },
+                      { rating: 'unsure' as SelfRating, label: t('quizRateUnsure'), cls: 'bg-amber-50 text-amber-500 border-amber-100' },
+                      { rating: 'know' as SelfRating, label: t('quizRateKnow'), cls: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
                     ].map(({ rating, label, cls }) => (
                       <button
                         key={rating}
                         onClick={() => handleSARating(rating)}
-                        className={`py-3 rounded-2xl border ${cls} chinese text-sm font-semibold active:scale-95 transition-all`}
+                        className={`py-3 rounded-2xl border ${cls} ${uiFont} text-sm font-semibold active:scale-95 transition-all`}
                       >
                         {label}
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <p className="chinese text-gray-400 text-sm text-center">先思考，再翻看答案评估自己</p>
+                  <p className={`${uiFont} text-gray-400 text-sm text-center`}>{t('quizThinkFirst')}</p>
                 )}
               </>
             ) : null}

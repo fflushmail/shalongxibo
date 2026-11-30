@@ -1,8 +1,12 @@
 import { useRef, useState, useCallback, useEffect } from 'react'
 import { registerActiveAudio, stopAllAudio } from '../utils/audioManager'
+import { speakChinese, stopSpeaking } from '../utils/tts'
+import { useLanguage } from '../contexts/LanguageContext'
 
 interface AudioPlayerProps {
-  url: string
+  url?: string
+  /** When provided, plays Chinese TTS via browser speechSynthesis instead of an audio URL. */
+  ttsText?: string
   size?: 'sm' | 'md' | 'lg'
 }
 
@@ -20,7 +24,8 @@ function normalizeAudioUrl(url: string): string {
     )
 }
 
-export default function AudioPlayer({ url, size = 'md' }: AudioPlayerProps) {
+export default function AudioPlayer({ url = '', ttsText, size = 'md' }: AudioPlayerProps) {
+  const { t } = useLanguage()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
@@ -44,10 +49,11 @@ export default function AudioPlayer({ url, size = 'md' }: AudioPlayerProps) {
         }
         audioRef.current = null
       }
+      if (ttsText) stopSpeaking()
     }
-  }, [])
+  }, [ttsText])
 
-  // Cleanup when url changes
+  // Cleanup when url or ttsText changes
   useEffect(() => {
     if (audioRef.current) {
       try {
@@ -60,9 +66,22 @@ export default function AudioPlayer({ url, size = 'md' }: AudioPlayerProps) {
     }
     setPlaying(false)
     setError(false)
-  }, [fixedUrl])
+  }, [fixedUrl, ttsText])
 
   const play = useCallback(async () => {
+    if (ttsText) {
+      setError(false)
+      if (playing) {
+        stopSpeaking()
+        setPlaying(false)
+        return
+      }
+      setPlaying(true)
+      await speakChinese(ttsText)
+      setPlaying(false)
+      return
+    }
+
     if (!fixedUrl) return
     setError(false)
 
@@ -80,6 +99,7 @@ export default function AudioPlayer({ url, size = 'md' }: AudioPlayerProps) {
 
     // Stop all other audio playing in the app
     stopAllAudio()
+    stopSpeaking()
 
     // Create fresh Audio instance
     const audio = new Audio(fixedUrl)
@@ -102,9 +122,9 @@ export default function AudioPlayer({ url, size = 'md' }: AudioPlayerProps) {
       setError(true)
       setPlaying(false)
     }
-  }, [fixedUrl, playing])
+  }, [fixedUrl, ttsText, playing])
 
-  if (!fixedUrl) return null
+  if (!ttsText && !fixedUrl) return null
 
   return (
     <button
@@ -117,8 +137,8 @@ export default function AudioPlayer({ url, size = 'md' }: AudioPlayerProps) {
           ? 'bg-sky-blue text-white shadow-lg shadow-sky-blue/40'
           : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
         }`}
-      aria-label="播放音频"
-      title={error ? '音频加载失败' : '播放 / Play'}
+      aria-label={t('playAudio')}
+      title={error ? t('audioLoadFailed') : t('playAudio')}
     >
       {playing ? (
         <span className="flex items-center justify-center gap-0.5">

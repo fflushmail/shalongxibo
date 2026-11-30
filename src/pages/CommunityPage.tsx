@@ -1,16 +1,16 @@
-import { useNavigate } from 'react-router-dom'
+import { useLanguage } from '../contexts/LanguageContext'
 
 const whatsappUrl = 'https://chat.whatsapp.com/CzP0TemXmRuGybBstuhmZg'
 
 export default function CommunityPage() {
-  const navigate = useNavigate()
+  const { t, uiFont } = useLanguage()
 
   return (
     <div className="min-h-full flex flex-col bg-sand">
       {/* Header */}
       <div className="bg-gradient-to-r from-deep-blue to-sky-blue px-5 pt-12 pb-8 safe-top">
-        <h1 className="chinese text-white font-black text-2xl">🌐 学习社区</h1>
-        <p className="chinese text-white/70 text-sm mt-1">和其他中国朋友一起学希伯来语！</p>
+        <h1 className={`${uiFont} text-white font-black text-2xl`}>{t('communityTitle')}</h1>
+        <p className={`${uiFont} text-white/70 text-sm mt-1`}>{t('communitySubtitle')}</p>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-6 space-y-4">
@@ -20,9 +20,9 @@ export default function CommunityPage() {
           <div className="flex items-start gap-3 mb-4">
             <span className="text-3xl flex-shrink-0">💡</span>
             <div>
-              <p className="chinese font-black text-white text-lg leading-tight">想学某个词？</p>
-              <p className="chinese text-white/85 text-sm mt-1">
-                在 WhatsApp 群里提问！群里有管理员和其他同学帮你。
+              <p className={`${uiFont} font-black text-white text-lg leading-tight`}>{t('suggestCtaTitle')}</p>
+              <p className={`${uiFont} text-white/85 text-sm mt-1`}>
+                {t('suggestCtaBody')}
               </p>
             </div>
           </div>
@@ -31,10 +31,10 @@ export default function CommunityPage() {
             target="_blank"
             rel="noopener noreferrer"
             id="suggest-word-whatsapp-btn"
-            className="flex items-center justify-center gap-2 w-full bg-white text-[#92400E] font-bold py-3 rounded-2xl chinese text-base
-                       active:scale-95 transition-all shadow-md hover:bg-amber-50"
+            className={`flex items-center justify-center gap-2 w-full bg-white text-[#92400E] font-bold py-3 rounded-2xl ${uiFont} text-base
+                       active:scale-95 transition-all shadow-md hover:bg-amber-50`}
           >
-            💬 去 WhatsApp 群提问 →
+            {t('suggestCtaBtn')}
           </a>
         </div>
 
@@ -48,21 +48,21 @@ export default function CommunityPage() {
                 </svg>
               </div>
               <div>
-                <p className="text-white font-black text-xl">WhatsApp 群</p>
-                <p className="text-white/80 text-sm chinese">沙龙希伯学习群</p>
+                <p className={`text-white font-black text-xl ${uiFont}`}>{t('whatsappGroup')}</p>
+                <p className={`text-white/80 text-sm ${uiFont}`}>{t('whatsappGroupSub')}</p>
               </div>
             </div>
           </div>
           <div className="p-5">
             <ul className="space-y-2 mb-5">
               {[
-                '和其他在以色列工作的中国朋友互动',
-                '群里有希伯来语母语者，可以直接提问！',
-                '提问工作和生活中的希伯来语问题',
-                '分享学习心得，互相帮助',
-                '想学新词？直接在群里问管理员！',
+                t('whatsappBullet1'),
+                t('whatsappBullet2'),
+                t('whatsappBullet3'),
+                t('whatsappBullet4'),
+                t('whatsappBullet5'),
               ].map((item, i) => (
-                <li key={i} className="chinese text-gray-600 text-sm flex gap-2">
+                <li key={i} className={`${uiFont} text-gray-600 text-sm flex gap-2`}>
                   <span className="text-[#25D366] flex-shrink-0">✓</span>{item}
                 </li>
               ))}
@@ -72,26 +72,26 @@ export default function CommunityPage() {
               target="_blank"
               rel="noopener noreferrer"
               id="whatsapp-join-btn"
-              className="flex items-center justify-center gap-3 w-full py-4 rounded-2xl
-                         bg-[#25D366] text-white font-bold chinese text-base
-                         active:scale-95 transition-all shadow-lg shadow-green-200 hover:bg-[#22C55E]"
+              className={`flex items-center justify-center gap-3 w-full py-4 rounded-2xl
+                         bg-[#25D366] text-white font-bold ${uiFont} text-base
+                         active:scale-95 transition-all shadow-lg shadow-green-200 hover:bg-[#22C55E]`}
             >
-              立即加入 WhatsApp 群 →
+              {t('whatsappJoinBtn')}
             </a>
           </div>
         </div>
 
         {/* Community rules */}
         <div className="glass-card p-5">
-          <p className="chinese font-bold text-gray-700 mb-3">📋 群规</p>
+          <p className={`${uiFont} font-bold text-gray-700 mb-3`}>{t('rulesTitle')}</p>
           {[
-            '请用中文或希伯来语交流',
-            '互相尊重，友善交流',
-            '可以分享学习希伯来语相关内容',
-            '禁止广告和无关信息',
-            '如有问题欢迎提问，大家互相帮助！',
+            t('rule1'),
+            t('rule2'),
+            t('rule3'),
+            t('rule4'),
+            t('rule5'),
           ].map((rule, i) => (
-            <p key={i} className="chinese text-gray-600 text-sm flex gap-2 mb-1.5">
+            <p key={i} className={`${uiFont} text-gray-600 text-sm flex gap-2 mb-1.5`}>
               <span className="text-sky-blue flex-shrink-0">{i + 1}.</span>{rule}
             </p>
           ))}

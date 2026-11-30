@@ -16,12 +16,16 @@ import DialoguesPage from './pages/DialoguesPage'
 import SupportPage from './pages/SupportPage'
 import Login from './pages/Login'
 import CursiveTracingPage from './pages/CursiveTracingPage'
+import PinyinPage from './pages/PinyinPage'
+import { useLanguage } from './contexts/LanguageContext'
 import { initDailyNotifications } from './services/notificationService'
 import { stopAllAudio } from './utils/audioManager'
+import { stopSpeaking } from './utils/tts'
 
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { isChineseMode, dir } = useLanguage()
 
   // 1. Request notification permissions & setup daily notifications on startup
   useEffect(() => {
@@ -31,6 +35,7 @@ export default function App() {
   // 2. Audio Cleanup: stop all active audio immediately on route changes
   useEffect(() => {
     stopAllAudio()
+    stopSpeaking()
   }, [location.pathname])
 
   // 3. Android Back Button listener via @capacitor/app
@@ -61,7 +66,7 @@ export default function App() {
   }, [navigate, location.pathname])
 
   return (
-    <div className="min-h-screen bg-sand flex flex-col max-w-lg mx-auto relative">
+    <div dir={dir} className="min-h-screen bg-sand flex flex-col max-w-lg mx-auto relative">
       <main className="flex-1 overflow-hidden pb-20">
         <Routes>
           <Route path="/"             element={<Home />} />
@@ -72,8 +77,9 @@ export default function App() {
           <Route path="/dialogues"    element={<DialoguesPage />} />
           <Route path="/support"      element={<SupportPage />} />
           <Route path="/topics"       element={<Topics />} />
-          <Route path="/alphabet"     element={<AlphabetPage />} />
-          <Route path="/tracing"      element={<CursiveTracingPage />} />
+          <Route path="/alphabet"     element={isChineseMode ? <Navigate to="/pinyin" replace /> : <AlphabetPage />} />
+          <Route path="/tracing"      element={isChineseMode ? <Navigate to="/pinyin" replace /> : <CursiveTracingPage />} />
+          <Route path="/pinyin"       element={<PinyinPage />} />
           <Route path="/login"        element={<Login />} />
           <Route path="/community"    element={<CommunityPage />} />
           <Route path="/suggest"      element={<SuggestWord />} />

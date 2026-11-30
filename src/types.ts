@@ -9,6 +9,10 @@ export interface Word {
   audioUrl: string
   imageUrl: string
   explanation: string
+  /** Pinyin of the Chinese meaning (learnChinese mode) */
+  pinyin: string
+  /** Hebrew tip for Hebrew speakers learning Chinese (learnChinese mode) */
+  explanationHe: string
 }
 
 export type Topic =

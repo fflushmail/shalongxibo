@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { VOCABULARY } from '../data/vocabulary'
 import { useAuth } from '../contexts/AuthContext'
+import { useLanguage } from '../contexts/LanguageContext'
 import {
   saveReplay,
   fetchRandomReplay,
@@ -787,13 +788,14 @@ type GameView = 'hub' | 'speed-match' | 'marathon'
 
 export default function GamesPage() {
   const [view, setView] = useState<GameView>('hub')
+  const { t, isChineseMode, uiFont } = useLanguage()
 
   if (view === 'speed-match') return (
     <div className="min-h-full flex flex-col bg-sand">
       <div className="bg-gradient-to-r from-deep-blue to-sky-blue px-5 page-header safe-top">
         <div className="flex items-center gap-3">
-          <button onClick={() => setView('hub')} className="text-white/80 text-2xl">‹</button>
-          <h1 className="chinese text-white font-black text-xl">⚡ 1v1 速度对决</h1>
+          <button onClick={() => setView('hub')} className="text-white/80 text-2xl">{isChineseMode ? '›' : '‹'}</button>
+          <h1 className={`${uiFont} text-white font-black text-xl`}>⚡ {t('gameSpeedTitle')}</h1>
         </div>
       </div>
       <SpeedMatch onBack={() => setView('hub')} />
@@ -804,8 +806,8 @@ export default function GamesPage() {
     <div className="min-h-full flex flex-col bg-sand">
       <div className="bg-gradient-to-r from-emerald-600 to-emerald-800 px-5 page-header safe-top">
         <div className="flex items-center gap-3">
-          <button onClick={() => setView('hub')} className="text-white/80 text-2xl">‹</button>
-          <h1 className="chinese text-white font-black text-xl">🏃 单词马拉松</h1>
+          <button onClick={() => setView('hub')} className="text-white/80 text-2xl">{isChineseMode ? '›' : '‹'}</button>
+          <h1 className={`${uiFont} text-white font-black text-xl`}>🏃 {t('gameMarathonTitle')}</h1>
         </div>
       </div>
       <WordMarathon onBack={() => setView('hub')} />
@@ -815,59 +817,59 @@ export default function GamesPage() {
   return (
     <div className="min-h-full flex flex-col bg-sand">
       <div className="bg-gradient-to-r from-deep-blue to-sky-blue px-5 page-header safe-top">
-        <h1 className="chinese text-white font-black text-2xl">🎮 游戏练习</h1>
-        <p className="text-white/70 text-sm mt-1">Games · 边玩边学希伯来语！</p>
+        <h1 className={`${uiFont} text-white font-black text-2xl`}>{t('gamesTitle')}</h1>
+        <p className={`${uiFont} text-white/70 text-sm mt-1`}>{t('gamesSubtitle')}</p>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
         <button onClick={() => setView('speed-match')} id="game-speed-match-btn"
           className="w-full rounded-3xl overflow-hidden shadow-lg active:scale-[0.98] hover:shadow-xl transition-all">
-          <div className="bg-gradient-to-br from-deep-blue via-[#1a5ba0] to-sky-blue p-6 text-left">
+          <div className="bg-gradient-to-br from-deep-blue via-[#1a5ba0] to-sky-blue p-6 text-start">
             <div className="flex items-start justify-between mb-4">
               <span className="text-5xl">⚡</span>
-              <span className="bg-white/20 text-white text-xs px-3 py-1 rounded-full chinese">vs Bot / 真人</span>
+              <span className={`bg-white/20 text-white text-xs px-3 py-1 rounded-full ${uiFont}`}>{t('gameSpeedBadge')}</span>
             </div>
-            <h2 className="chinese text-white font-black text-2xl mb-1">1v1 速度对决</h2>
-            <p className="chinese text-white/70 text-sm mb-4">vs 机器人（3难度）或对战真实玩家录像！先到10分获胜。</p>
+            <h2 className={`${uiFont} text-white font-black text-2xl mb-1`}>{t('gameSpeedTitle')}</h2>
+            <p className={`${uiFont} text-white/70 text-sm mb-4`}>{t('gameSpeedDesc')}</p>
             <div className="flex gap-2 flex-wrap">
-              {['⚡ 反应速度', '🎮 3种难度', '👥 真人录像'].map(tag => (
-                <span key={tag} className="text-xs bg-white/15 text-white px-3 py-1 rounded-full chinese">{tag}</span>
+              {[t('gameSpeedTag1'), t('gameSpeedTag2'), t('gameSpeedTag3')].map(tag => (
+                <span key={tag} className={`text-xs bg-white/15 text-white px-3 py-1 rounded-full ${uiFont}`}>{tag}</span>
               ))}
             </div>
           </div>
           <div className="bg-white px-6 py-3 flex items-center justify-between">
-            <span className="chinese text-deep-blue font-bold">立即挑战</span>
-            <span className="text-deep-blue text-xl">›</span>
+            <span className={`${uiFont} text-deep-blue font-bold`}>{t('gameSpeedCta')}</span>
+            <span className="text-deep-blue text-xl">{isChineseMode ? '‹' : '›'}</span>
           </div>
         </button>
 
         <button onClick={() => setView('marathon')} id="game-marathon-btn"
           className="w-full rounded-3xl overflow-hidden shadow-lg active:scale-[0.98] hover:shadow-xl transition-all">
-          <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-left">
+          <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-start">
             <div className="flex items-start justify-between mb-4">
               <span className="text-5xl">🏃</span>
-              <span className="bg-white/20 text-white text-xs px-3 py-1 rounded-full chinese">{QUESTION_TIME}秒/题</span>
+              <span className={`bg-white/20 text-white text-xs px-3 py-1 rounded-full ${uiFont}`}>{t('gameMarathonBadge', { s: QUESTION_TIME })}</span>
             </div>
-            <h2 className="chinese text-white font-black text-2xl mb-1">单词马拉松</h2>
-            <p className="chinese text-white/70 text-sm mb-4">
-              60秒快速答题！每题 {QUESTION_TIME} 秒。答对一题小人跑 5 米，跑满 100 米通关！
+            <h2 className={`${uiFont} text-white font-black text-2xl mb-1`}>{t('gameMarathonTitle')}</h2>
+            <p className={`${uiFont} text-white/70 text-sm mb-4`}>
+              {t('gameMarathonDesc', { s: QUESTION_TIME })}
             </p>
             <div className="flex gap-2 flex-wrap">
-              {['🏃 跑步赛跑', '⏱️ 限时挑战', '🔥 连击奖励'].map(tag => (
-                <span key={tag} className="text-xs bg-white/15 text-white px-3 py-1 rounded-full chinese">{tag}</span>
+              {[t('gameMarathonTag1'), t('gameMarathonTag2'), t('gameMarathonTag3')].map(tag => (
+                <span key={tag} className={`text-xs bg-white/15 text-white px-3 py-1 rounded-full ${uiFont}`}>{tag}</span>
               ))}
             </div>
           </div>
           <div className="bg-white px-6 py-3 flex items-center justify-between">
-            <span className="chinese text-emerald-700 font-bold">开始赛跑</span>
-            <span className="text-emerald-700 text-xl">›</span>
+            <span className={`${uiFont} text-emerald-700 font-bold`}>{t('gameMarathonCta')}</span>
+            <span className="text-emerald-700 text-xl">{isChineseMode ? '‹' : '›'}</span>
           </div>
         </button>
 
         <div className="glass-card p-5 text-center opacity-60">
           <p className="text-3xl mb-2">🚧</p>
-          <p className="chinese font-bold text-gray-600">更多游戏即将上线</p>
-          <p className="chinese text-gray-400 text-sm mt-1">单词拼写、听写训练...</p>
+          <p className={`${uiFont} font-bold text-gray-600`}>{t('gamesMoreTitle')}</p>
+          <p className={`${uiFont} text-gray-400 text-sm mt-1`}>{t('gamesMoreSub')}</p>
         </div>
       </div>
     </div>
