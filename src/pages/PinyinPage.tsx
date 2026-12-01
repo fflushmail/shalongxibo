@@ -142,7 +142,7 @@ function SoundSection({ title, subtitle, rows }: { title: string; subtitle: stri
             onClick={() => speakChinese(r.hanzi)}
             className="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center gap-3 cursor-pointer hover:border-sky-blue/40 active:scale-[0.99] transition-all"
           >
-            <div dir="ltr" className="min-w-[3.25rem] h-12 px-2 rounded-xl bg-deep-blue/10 text-deep-blue font-black text-lg flex items-center justify-center flex-shrink-0">
+            <div className="pinyin min-w-[3.25rem] h-12 px-2 rounded-xl bg-deep-blue/10 text-deep-blue font-bold text-lg flex items-center justify-center flex-shrink-0">
               {r.symbol}
             </div>
             <div className="flex-1 min-w-0">
@@ -150,7 +150,7 @@ function SoundSection({ title, subtitle, rows }: { title: string; subtitle: stri
                 <span className="hebrew-ui font-bold text-deep-blue text-sm">{r.hebrewApprox}</span>
                 <span className="text-xs text-gray-400">·</span>
                 <span className="chinese font-bold text-gray-800 text-sm">{r.hanzi}</span>
-                <span dir="ltr" className="text-sky-blue font-semibold text-xs">{r.pinyin}</span>
+                <span className="pinyin text-sky-blue font-bold text-xs">{r.pinyin}</span>
                 <span className="hebrew-ui text-gray-500 text-xs">({r.meaning})</span>
               </div>
               <p className="hebrew-ui text-gray-500 text-xs mt-1 leading-relaxed">{r.tip}</p>
@@ -212,7 +212,7 @@ export default function PinyinPage() {
             <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
               <p className="hebrew-ui font-bold text-deep-blue text-sm mb-1">💡 למה הטונים כל כך חשובים בסינית?</p>
               <p className="hebrew-ui text-gray-600 text-xs leading-relaxed">
-                בסינית גובה הצליל משנה את המשמעות של המילה לגמרי! אותה הברה בדיוק (<span dir="ltr" className="font-bold text-deep-blue">ma</span>) יכולה להיות "אמא", "סוס" או "שאלה" — הכול תלוי בטון. לחצו על כל כרטיס כדי לשמוע:
+                בסינית גובה הצליל משנה את המשמעות של המילה לגמרי! אותה הברה בדיוק (<span className="pinyin font-bold text-deep-blue">ma</span>) יכולה להיות "אמא", "סוס" או "שאלה" — הכול תלוי בטון. לחצו על כל כרטיס כדי לשמוע:
               </p>
             </div>
 
@@ -242,7 +242,7 @@ export default function PinyinPage() {
                     <div className="flex items-center gap-3">
                       <span className="chinese text-3xl font-black text-deep-blue">{tone.hanzi}</span>
                       <div>
-                        <p dir="ltr" className="font-black text-lg text-sky-blue leading-none">{tone.pinyin}</p>
+                        <p className="pinyin font-bold text-lg text-sky-blue leading-none">{tone.pinyin}</p>
                         <p className="hebrew-ui text-xs text-gray-600 mt-1">{tone.hebrew}</p>
                       </div>
                     </div>
@@ -271,13 +271,13 @@ export default function PinyinPage() {
                   <p className="hebrew-ui text-xs font-bold text-gray-800">שני טונים שלישיים ברצף:</p>
                   <p className="hebrew-ui text-xs text-gray-600 mt-0.5">
                     הראשון הופך לטון שני! למשל <span className="chinese font-bold">你好</span>:
-                    <span dir="ltr" className="font-mono text-deep-blue mx-1">nǐ hǎo → ní hǎo</span>
+                    <span className="pinyin font-normal text-deep-blue mx-1">nǐ hǎo → ní hǎo</span>
                   </p>
                 </div>
                 <AudioPlayer ttsText="你好" size="sm" />
               </div>
               <p className="hebrew-ui text-xs text-amber-900/90 leading-relaxed">
-                • המילה <strong>不 (bù, לא)</strong> הופכת ל-<strong>bú</strong> לפני טון רביעי (למשל <span dir="ltr">bú shì 不是</span>).
+                • המילה <strong>不 (<span className="pinyin font-bold">bù</span>, לא)</strong> הופכת ל-<span className="pinyin font-bold">bú</span> לפני טון רביעי (למשל <span className="pinyin font-normal">bú shì 不是</span>).
               </p>
             </div>
           </>

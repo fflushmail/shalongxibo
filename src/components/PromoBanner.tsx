@@ -73,27 +73,27 @@ export default function PromoBanner() {
   return (
     <div
       onClick={handleBannerClick}
-      className={`relative w-full rounded-2xl bg-gradient-to-r ${banner.gradient || 'from-[#059669] to-[#10B981]'} p-4 shadow-md text-white cursor-pointer active:scale-[0.98] transition-all hover:shadow-lg overflow-hidden group`}
+      className="relative w-full rounded-2xl bg-green-50 border border-green-100 p-4 shadow-sm text-gray-800 cursor-pointer active:scale-[0.98] transition-all hover:bg-green-100/60 overflow-hidden group"
     >
       {/* Background decorative elements */}
-      <div className="absolute -end-4 -bottom-4 text-7xl opacity-15 pointer-events-none group-hover:scale-110 transition-transform">
+      <div className="absolute -end-4 -bottom-4 text-7xl opacity-10 pointer-events-none group-hover:scale-110 transition-transform">
         {banner.icon || '💬'}
       </div>
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <span className={`inline-block bg-white/20 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1.5 ${uiFont}`}>
+          <span className={`inline-block bg-green-100 text-emerald-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1.5 ${uiFont}`}>
             {badgeText}
           </span>
-          <h4 className={`${uiFont} font-black text-base text-white leading-tight mb-1 truncate`}>
+          <h4 className={`${uiFont} font-black text-base text-gray-800 leading-tight mb-1 truncate`}>
             {title}
           </h4>
-          <p className={`${uiFont} text-white/90 text-xs leading-normal line-clamp-2`}>
+          <p className={`${uiFont} text-gray-600 text-xs leading-normal line-clamp-2`}>
             {subtitle}
           </p>
         </div>
 
-        <div className={`flex items-center gap-1 text-white bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-full text-xs font-bold ${uiFont} flex-shrink-0 self-center`}>
+        <div className={`flex items-center gap-1 text-white bg-[#25D366] hover:bg-[#1EB958] px-3 py-1.5 rounded-full text-xs font-bold ${uiFont} flex-shrink-0 self-center shadow-xs`}>
           <span>{t('promoJoin')}</span>
           <span>{isChineseMode ? '←' : '→'}</span>
         </div>

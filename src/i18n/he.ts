@@ -124,7 +124,7 @@ export const he: Record<keyof typeof zh, string> = {
   communityTipTitle: 'מוזמנים להצטרף לקהילה!',
   communityTipBody: 'בואו לתרגל ביחד, לשאול שאלות ולהיעזר בדוברי השפה.',
   joinCommunity: 'להצטרפות לקבוצת WhatsApp ←',
-  buyMeTea: 'הזמינו אותי לתה חלב',
+  buyMeTea: 'הזמינו אותי לבאבל טי',
   buyMeTeaSub: 'חינמי לגמרי · תודה על התמיכה',
   versionFooter: 'Pengyou v1.0 · נוצר באהבה ❤️',
 
@@ -264,10 +264,10 @@ export const he: Record<keyof typeof zh, string> = {
   suggestAnotherBtn: 'להציע מילה נוספת ←',
 
   // SupportPage
-  supportTitle: '🧋 הזמינו אותי לתה חלב',
+  supportTitle: '🧋 הזמינו אותי לבאבל טי',
   supportSubtitle: 'תמכו באפליקציה · Buy Me a Milk Tea',
   supportFreeTitle: 'האפליקציה חינמית לחלוטין! 🎉',
-  supportFreeBody: 'בנינו את האפליקציה באהבה ובחינם לשימוש חופשי. אם היא עוזרת לכם ללמוד, תוכלו לתמוך בהמשך הפיתוח והעדכונים עם כוס תה חלב!',
+  supportFreeBody: 'בנינו את האפליקציה באהבה ובחינם לשימוש חופשי. אם היא עוזרת לכם ללמוד, תוכלו לתמוך בהמשך הפיתוח והעדכונים עם כוס באבל טי!',
   supportKofiNote: '☕ העמוד למטה הוא באנגלית — לחצו על "Support" או "Buy X a coffee" כדי לתרום בכל סכום שתרצו, לגמרי לא חובה!',
   supportFooter: 'תודה על התמיכה! כל תרומה מחממת את הלב 🧋❤️',
 
@@ -276,4 +276,11 @@ export const he: Record<keyof typeof zh, string> = {
   pinyinSubtitle: 'Pinyin & Tones · יסודות ההגייה בסינית',
   pinyinTabTones: '🎵 4 הטונים',
   pinyinTabLetters: '🔤 הגיית אותיות',
+
+  // Share App
+  menuShareApp: 'שתפו עם חברים',
+  menuShareAppSub: 'שלחו קישור לאפליקציה לחבר/ה',
+  shareTitle: 'פנגיו · ללמוד סינית ועברית בחינם',
+  shareText: 'מומלץ! אפליקציה חינמית ללימוד סינית ועברית עם כרטיסיות ופיניין:',
+  shareCopied: '✅ הקישור הועתק! אפשר לשלוח לחברים',
 }

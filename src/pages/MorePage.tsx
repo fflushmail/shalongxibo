@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useProgress } from '../contexts/ProgressContext'
 import { VOCABULARY } from '../data/vocabulary'
-import PromoBanner from '../components/PromoBanner'
 import { useLanguage } from '../contexts/LanguageContext'
 import {
   isDailyNotificationEnabled,
@@ -11,8 +10,8 @@ import {
   sendTestNotification,
 } from '../services/notificationService'
 
-// Update this URL when the bug-report WhatsApp group is ready
-const BUG_REPORT_WHATSAPP = 'https://chat.whatsapp.com/CzP0TemXmRuGybBstuhmZg' // replace with bug-report group URL
+const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/CzP0TemXmRuGybBstuhmZg'
+const APP_SHARE_FALLBACK_URL = 'https://shalongxibo.vercel.app'
 
 export default function MorePage() {
   const navigate = useNavigate()
@@ -22,6 +21,7 @@ export default function MorePage() {
   const [notifEnabled, setNotifEnabled] = useState(isDailyNotificationEnabled())
   const [testingNotif, setTestingNotif] = useState(false)
   const [testResult, setTestResult] = useState<string | null>(null)
+  const [shareCopied, setShareCopied] = useState(false)
 
   useEffect(() => {
     setNotifEnabled(isDailyNotificationEnabled())
@@ -47,6 +47,39 @@ export default function MorePage() {
       setTestResult(t('notifTestFailed'))
     }
     setTimeout(() => setTestResult(null), 4000)
+  }
+
+  const handleShareApp = async () => {
+    const origin = window.location.origin
+    const isHttpApp = /^https?:\/\//i.test(origin) && !/localhost|127\.0\.0\.1/i.test(origin)
+    const shareUrl = isHttpApp ? origin : APP_SHARE_FALLBACK_URL
+    const title = t('shareTitle')
+    const text = t('shareText')
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url: shareUrl })
+        return
+      } catch (err) {
+        if ((err as { name?: string })?.name === 'AbortError') return
+      }
+    }
+
+    const fullMessage = `${text} ${shareUrl}`
+    try {
+      await navigator.clipboard.writeText(fullMessage)
+    } catch {
+      const ta = document.createElement('textarea')
+      ta.value = fullMessage
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      try { document.execCommand('copy') } catch { /* ignore */ }
+      document.body.removeChild(ta)
+    }
+    setShareCopied(true)
+    setTimeout(() => setShareCopied(false), 3500)
   }
 
   const MENU_ITEMS = [
@@ -83,12 +116,12 @@ export default function MorePage() {
       onClick: () => navigate('/dialogues'),
     },
     {
-      id: 'community',
-      icon: '🌐',
-      label: t('menuCommunity'),
-      sublabel: 'WeChat / WhatsApp Group',
-      color: 'from-[#25D366] to-[#128C7E]',
-      onClick: () => navigate('/community'),
+      id: 'share',
+      icon: '📤',
+      label: t('menuShareApp'),
+      sublabel: t('menuShareAppSub'),
+      color: 'from-teal-500 to-emerald-600',
+      onClick: handleShareApp,
     },
     {
       id: 'bug-report',
@@ -96,7 +129,7 @@ export default function MorePage() {
       label: t('menuBugReport'),
       sublabel: t('menuBugReportSub'),
       color: 'from-orange-400 to-red-500',
-      onClick: () => window.open(BUG_REPORT_WHATSAPP, '_blank', 'noopener,noreferrer'),
+      onClick: () => window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer'),
     },
   ]
 
@@ -132,9 +165,6 @@ export default function MorePage() {
 
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
 
-        {/* Dynamic Promo Banner (Firestore + Offline Fallback) */}
-        <PromoBanner />
-
         {/* Stats mini card */}
         <div className="glass-card p-4 flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-deep-blue to-sky-blue flex items-center justify-center text-white font-black text-lg flex-shrink-0">
@@ -168,6 +198,12 @@ export default function MorePage() {
             <span className="ms-auto text-gray-300 text-xl">{isChineseMode ? '‹' : '›'}</span>
           </button>
         ))}
+
+        {shareCopied && (
+          <p className={`${uiFont} text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-center`}>
+            {t('shareCopied')}
+          </p>
+        )}
 
         {/* Daily Notification Settings */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
@@ -212,22 +248,23 @@ export default function MorePage() {
           )}
         </div>
 
-        {/* Community tip */}
-        <div className="bg-green-50 border border-green-100 rounded-2xl p-4 flex items-start gap-3">
+        {/* Community WhatsApp banner (lighter background) */}
+        <button
+          id="more-whatsapp-banner"
+          onClick={() => window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer')}
+          className="w-full bg-green-50 border border-green-100 rounded-2xl p-4 flex items-start gap-3 text-start active:scale-[0.98] transition-all hover:bg-green-100/60"
+        >
           <span className="text-2xl flex-shrink-0">💡</span>
           <div>
             <p className={`${uiFont} font-bold text-gray-800 text-sm mb-1`}>{t('communityTipTitle')}</p>
             <p className={`${uiFont} text-gray-600 text-sm leading-relaxed`}>
               {t('communityTipBody')}
             </p>
-            <button
-              onClick={() => navigate('/community')}
-              className={`mt-2 text-[#25D366] text-sm ${uiFont} font-semibold`}
-            >
+            <span className={`mt-2 inline-block text-[#25D366] text-sm ${uiFont} font-semibold`}>
               {t('joinCommunity')}
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
         {/* Milktea / Ko-fi */}
         <button

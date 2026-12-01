@@ -280,4 +280,11 @@ export const zh = {
   pinyinSubtitle: 'Pinyin & Tones · 发音入门',
   pinyinTabTones: '🎵 四个声调',
   pinyinTabLetters: '🔤 拼音发音对照',
+
+  // Share App
+  menuShareApp: '分享给朋友',
+  menuShareAppSub: '发送应用链接给朋友一起学',
+  shareTitle: '沙龙希伯 · 免费学希伯来语 / 中文',
+  shareText: '推荐你用这个免费语言学习 App！一起学希伯来语和中文吧：',
+  shareCopied: '✅ 链接已复制，快发给朋友吧！',
 }

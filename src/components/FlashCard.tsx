@@ -115,7 +115,7 @@ export default function FlashCard({ word, style, isDragging, dragOffset = 0 }: F
                 <>
                   <div className="bg-gold/10 border-2 border-gold/30 rounded-2xl px-5 py-3.5 w-full text-center">
                     <p className={`text-[11px] text-gold/80 ${uiFont} mb-1 font-bold`}>{t('cardPinyin')}</p>
-                    <p dir="ltr" className="text-deep-blue font-black text-3xl leading-tight tracking-wide">{word.pinyin}</p>
+                    <p className="pinyin text-deep-blue font-bold text-3xl leading-tight tracking-wide">{word.pinyin}</p>
                   </div>
 
                   {/* Chinese TTS Audio */}
@@ -181,7 +181,7 @@ export default function FlashCard({ word, style, isDragging, dragOffset = 0 }: F
               {isChineseMode ? (
                 <>
                   <p className="chinese text-2xl text-white/75 font-bold">{displayHanzi}</p>
-                  <p dir="ltr" className="text-sky-blue/85 text-sm font-medium mt-0.5">{word.pinyin}</p>
+                  <p className="pinyin text-sky-blue/85 text-sm font-normal mt-0.5">{word.pinyin}</p>
                 </>
               ) : (
                 <>
