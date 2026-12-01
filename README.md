@@ -2,6 +2,8 @@
 
 A dual-mode bilingual language-learning web app (PWA) and Android app (Capacitor) for **Chinese speakers learning Hebrew** and **Hebrew speakers learning Mandarin Chinese**.
 
+_Still a work in progress :)_
+
 ---
 
 ## Learning Modes
