@@ -26,9 +26,13 @@ export default function FlashCard({ word, style, isDragging, dragOffset = 0 }: F
     learned ? unmarkLearned(word.id) : markLearned(word.id)
   }
 
-  // Swipe hint opacity based on drag
-  const leftOpacity = dragOffset < 0 ? Math.min(Math.abs(dragOffset) / 80, 1) : 0
-  const rightOpacity = dragOffset > 0 ? Math.min(dragOffset / 80, 1) : 0
+  // Swipe hint opacity based on drag (RTL flips left/right meanings to match bottom buttons)
+  const skipOpacity = (isChineseMode ? dragOffset > 0 : dragOffset < 0)
+    ? Math.min(Math.abs(dragOffset) / 80, 1)
+    : 0
+  const learnedOpacity = (isChineseMode ? dragOffset < 0 : dragOffset > 0)
+    ? Math.min(Math.abs(dragOffset) / 80, 1)
+    : 0
 
   const difficultyLabel = {
     beginner: t('diffBeginner'),
@@ -54,9 +58,9 @@ export default function FlashCard({ word, style, isDragging, dragOffset = 0 }: F
       {/* Swipe hints */}
       <div className="absolute inset-0 flex items-center justify-between px-6 pointer-events-none z-20">
         <div className={`swipe-hint-left px-3 py-1.5 bg-red-100 rounded-xl border-2 border-red-400 text-sm ${uiFont}`}
-          style={{ opacity: leftOpacity }}>{t('cardSkip')}</div>
+          style={{ opacity: skipOpacity }}>{t('cardSkip')}</div>
         <div className={`swipe-hint-right px-3 py-1.5 bg-emerald-100 rounded-xl border-2 border-emerald-400 text-sm ${uiFont}`}
-          style={{ opacity: rightOpacity }}>{t('cardLearnedSwipe')}</div>
+          style={{ opacity: learnedOpacity }}>{t('cardLearnedSwipe')}</div>
       </div>
 
       <div className={`flip-card-inner ${flipped ? 'flipped' : ''}`}>

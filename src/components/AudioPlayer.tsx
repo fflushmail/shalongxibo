@@ -27,6 +27,7 @@ function normalizeAudioUrl(url: string): string {
 export default function AudioPlayer({ url = '', ttsText, size = 'md' }: AudioPlayerProps) {
   const { t } = useLanguage()
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const mountedRef = useRef(true)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
   const fixedUrl = normalizeAudioUrl(url)
@@ -39,7 +40,9 @@ export default function AudioPlayer({ url = '', ttsText, size = 'md' }: AudioPla
 
   // Cleanup on unmount: immediately pause and reset
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       if (audioRef.current) {
         try {
           audioRef.current.pause()
@@ -78,7 +81,7 @@ export default function AudioPlayer({ url = '', ttsText, size = 'md' }: AudioPla
       }
       setPlaying(true)
       await speakChinese(ttsText)
-      setPlaying(false)
+      if (mountedRef.current) setPlaying(false)
       return
     }
 

@@ -41,22 +41,26 @@ export default function Flashcards() {
     }
   }, [stopAudio])
 
-  const advance = useCallback((dir: 'left' | 'right') => {
+  const advanceAction = useCallback((action: 'skip' | 'learned') => {
     if (!current) return
     stopAudio()
 
-    if (dir === 'right') markLearned(current.id)
-    setExitDir(dir)
+    if (action === 'learned') markLearned(current.id)
+    const visualDir: 'left' | 'right' =
+      action === 'skip'
+        ? (isChineseMode ? 'right' : 'left')
+        : (isChineseMode ? 'left' : 'right')
+    setExitDir(visualDir)
     setTimeout(() => {
       setIndex(i => Math.min(i + 1, filtered.length))
       setExitDir(null)
       setDragX(0)
     }, 280)
-  }, [current, markLearned, filtered.length, stopAudio])
+  }, [current, markLearned, filtered.length, stopAudio, isChineseMode])
 
   const handlers = useSwipeable({
-    onSwipedLeft: () => advance('left'),
-    onSwipedRight: () => advance('right'),
+    onSwipedLeft: () => advanceAction(isChineseMode ? 'learned' : 'skip'),
+    onSwipedRight: () => advanceAction(isChineseMode ? 'skip' : 'learned'),
     onSwiping: (e) => { setDragX(e.deltaX); setIsDragging(true) },
     onSwiped: () => { setIsDragging(false) },
     trackMouse: true,
@@ -206,7 +210,7 @@ export default function Flashcards() {
       {!done && filtered.length > 0 && (
         <div className="px-5 pt-1 pb-3 flex gap-3 flex-shrink-0">
           <button
-            onClick={() => advance('left')}
+            onClick={() => advanceAction('skip')}
             id="skip-card-btn"
             className={`flex-1 py-3.5 rounded-2xl bg-red-50 text-red-500 font-bold ${uiFont} text-sm
                        border border-red-100 active:scale-95 hover:bg-red-100 transition-all flex items-center justify-center gap-1.5 shadow-sm`}
@@ -215,7 +219,7 @@ export default function Flashcards() {
             <span>{t('btnSkip')}</span>
           </button>
           <button
-            onClick={() => advance('right')}
+            onClick={() => advanceAction('learned')}
             id="learned-card-btn"
             className={`flex-1 py-3.5 rounded-2xl bg-emerald-50 text-emerald-600 font-bold ${uiFont} text-sm
                        border border-emerald-100 active:scale-95 hover:bg-emerald-100 transition-all flex items-center justify-center gap-1.5 shadow-sm`}
