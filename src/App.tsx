@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { App as CapApp } from '@capacitor/app'
+import { Analytics } from '@vercel/analytics/react'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Flashcards from './pages/Flashcards'
@@ -91,6 +92,7 @@ export default function App() {
         </Routes>
       </main>
       <Navbar />
+      <Analytics />
     </div>
   )
 }
