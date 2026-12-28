@@ -13,6 +13,7 @@ import SuggestWord from './pages/SuggestWord'
 import MorePage from './pages/MorePage'
 import GamesPage from './pages/GamesPage'
 import DialoguesPage from './pages/DialoguesPage'
+import EverydayPhrasesPage from './pages/EverydayPhrasesPage'
 import SupportPage from './pages/SupportPage'
 import Login from './pages/Login'
 import CursiveTracingPage from './pages/CursiveTracingPage'
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="/quiz"         element={<Quiz />} />
           <Route path="/games"        element={<GamesPage />} />
           <Route path="/dialogues"    element={<DialoguesPage />} />
+          <Route path="/phrases"      element={<EverydayPhrasesPage />} />
           <Route path="/support"      element={<SupportPage />} />
           <Route path="/topics"       element={<Topics />} />
           <Route path="/alphabet"     element={isChineseMode ? <Navigate to="/pinyin" replace /> : <AlphabetPage />} />

@@ -107,6 +107,14 @@ export default function MorePage() {
       color: 'from-indigo-500 to-blue-700',
       onClick: () => setMode(mode === 'learnChinese' ? 'learnHebrew' : 'learnChinese'),
     },
+    ...(isChineseMode ? [] : [{
+      id: 'phrases',
+      icon: '🗣️',
+      label: t('everydayTitle'),
+      sublabel: t('everydayMenuSub'),
+      color: 'from-amber-500 to-orange-500',
+      onClick: () => navigate('/phrases'),
+    }]),
     {
       id: 'dialogues',
       icon: '💬',

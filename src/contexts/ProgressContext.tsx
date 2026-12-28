@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { EVERYDAY_MASTERED_KEY } from '../data/everydayPhrases'
 
 const PROGRESS_KEY = 'shalong_xibo_progress'
 const STATS_KEY    = 'shalong_xibo_stats'
@@ -165,6 +166,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     setQuizStats({ totalQuizzes: 0, bestScore: 0, totalQuestions: 0, correctQuestions: 0 })
     localStorage.removeItem(PROGRESS_KEY)
     localStorage.removeItem(STATS_KEY)
+    localStorage.removeItem(EVERYDAY_MASTERED_KEY)
   }, [])
 
   return (

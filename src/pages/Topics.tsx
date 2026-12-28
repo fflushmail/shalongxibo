@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { VOCABULARY, TOPICS, TOPIC_META } from '../data/vocabulary'
+import { EVERYDAY_PHRASES, loadMasteredPhraseIds } from '../data/everydayPhrases'
 import { useProgress } from '../contexts/ProgressContext'
 import { useLanguage } from '../contexts/LanguageContext'
 import { topicLabel } from '../utils/topicLabel'
@@ -8,6 +9,7 @@ export default function Topics() {
   const navigate = useNavigate()
   const { learnedIds } = useProgress()
   const { t, isChineseMode, uiFont } = useLanguage()
+  const everydayMasteredCount = loadMasteredPhraseIds().size
 
   return (
     <div className="min-h-full flex flex-col bg-sand">
@@ -36,6 +38,33 @@ export default function Topics() {
             <p className={`text-gray-400 text-xs ${uiFont}`}>{t('learnedLabel')}</p>
           </div>
         </button>
+
+        {/* Everyday Expressions Pack banner */}
+        {!isChineseMode && (
+          <button
+            id="topic-everyday-phrases-btn"
+            onClick={() => navigate('/phrases')}
+            className="w-full bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 mb-4 flex items-center gap-4 shadow-sm active:scale-[0.98] transition-all text-start"
+          >
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-2xl shadow-md flex-shrink-0">
+              🗣️
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className={`${uiFont} font-bold text-[#0F172A] text-base leading-tight`}>
+                {t('everydayTitle')}
+              </p>
+              <p className={`${uiFont} text-amber-800/80 text-xs mt-1 leading-snug`}>
+                {t('everydayTopicBannerDesc')}
+              </p>
+            </div>
+            <div className="text-end flex-shrink-0">
+              <p className="font-bold text-amber-700 text-sm">
+                {everydayMasteredCount}/{EVERYDAY_PHRASES.length}
+              </p>
+              <p className={`text-amber-700/70 text-[11px] ${uiFont}`}>{t('learnedLabel')}</p>
+            </div>
+          </button>
+        )}
 
         {/* Topic grid */}
         <div className="grid grid-cols-1 gap-3">

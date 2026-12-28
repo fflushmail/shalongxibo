@@ -6,6 +6,7 @@ import { useProgress } from '../contexts/ProgressContext'
 import { useAuth } from '../contexts/AuthContext'
 import AudioPlayer from '../components/AudioPlayer'
 import PromoBanner from '../components/PromoBanner'
+import DailyThreeWidget from '../components/DailyThreeWidget'
 import { useLanguage } from '../contexts/LanguageContext'
 import { topicLabel } from '../utils/topicLabel'
 
@@ -246,6 +247,13 @@ export default function Home() {
           </button>
         </div>
       </div>
+
+      {/* ── Daily 3 Everyday Phrases Spotlight ── */}
+      {!isChineseMode && (
+        <div className="px-5 pb-5">
+          <DailyThreeWidget />
+        </div>
+      )}
 
       {/* ── Hot Topics ── */}
       <div className="px-5 pb-5">
